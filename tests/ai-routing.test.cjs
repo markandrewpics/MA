@@ -40,3 +40,19 @@ test('AI gallery is isolated from the existing photography gallery',()=>{
  for(const path of ['/ai-site/campus-gallery/photos/20261114-6X0A3484.jpg','/ai-site/campus-gallery/thumbs/20261114-6X0A3484.jpg','/campus/gallery/private.json','/campus/review/','/ai-site/campus-gallery/manifest.json','/ai-site/campus-gallery/index.html','/ai-site/campus-gallery/photos/test.raw','/ai-site/campus-gallery/assets/secret.json'])assert.equal(route(path).type,'not-found');
  assert.equal(route('/campus/gallery/?ref=test','www.markandrew.ai').url,'https://markandrew.ai/campus/gallery/?ref=test');
 });
+
+test('Mark Andrew links page resolves on the AI domain without adding neighboring routes',()=>{
+ for(const path of ['/links','/links/','/links?source=instagram']){
+  assert.deepEqual(route(path),{type:'rewrite',path:'/ai-site/links/index.html'});
+  assert.equal(route(path,'www.markandrewboudoir.com').type,'next');
+ }
+ assert.equal(route('/ai-site/links/mark-andrew-photography.webp').type,'next');
+ assert.equal(route('/links/other').type,'not-found');
+ assert.equal(route('/links?source=instagram','www.markandrew.ai').url,'https://markandrew.ai/links?source=instagram');
+ const html=require('node:fs').readFileSync(require('node:path').resolve(__dirname,'../ai-site/links/index.html'),'utf8');
+ assert.deepEqual([...html.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1]),[
+  'https://www.instagram.com/game.day.fashion/',
+  'https://www.instagram.com/mark.andrew.photography/',
+  'https://www.markandrewboudoir.com/'
+ ]);
+});
