@@ -42,14 +42,33 @@
   <div class="campaign-booking-jump">
    <a class="booking-cta" id="campaign-next-step" href="#lead-capture">See available times</a>
   </div>
-  <section class="campaign-lead" id="lead-capture" aria-label="50% Off Boudoir consultation request">
-   <p class="funnel-step">Step 1 of 2 · Your details</p>
-   <iframe id="inline-kRizNJEFMv6tPk1s77tn" class="campaign-lead-form"
-    src="https://link.disruptormarketing.io/widget/form/kRizNJEFMv6tPk1s77tn"
-    data-layout="{'id':'INLINE'}" data-trigger-type="alwaysShow" data-activation-type="alwaysActivated"
-    data-deactivation-type="neverDeactivate" data-form-id="kRizNJEFMv6tPk1s77tn" data-layout-iframe-id="inline-kRizNJEFMv6tPk1s77tn"
-    title="50% Off Boudoir: name and email" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-   <p class="fallback">Having trouble? <a href="https://link.disruptormarketing.io/widget/form/kRizNJEFMv6tPk1s77tn">Open the name-and-email form</a>. If your details do not save, please retry before choosing a time.</p>
+  <section class="campaign-lead" id="lead-capture" data-campaign="50-off-boudoir" aria-label="Consultation request">
+   <img class="funnel-logo" src="https://markandrewboudoir.com/uploads/email/logo-rosegold.png" alt="Mark Andrew Boudoir" width="170" height="112">
+   <p class="funnel-step" id="funnel-progress" aria-live="polite">Step 1 of 3 · Your email</p>
+   <form id="consultation-details" method="post">
+    <div id="email-step">
+     <h2 class="funnel-question">Where should I send your consultation link?</h2>
+     <p class="funnel-help" id="email-notice">Enter your email to continue. I’ll email you the consultation link and a follow-up if you haven’t booked. You can unsubscribe at any time.</p>
+     <div class="funnel-field"><label for="consultation-email">Email address</label><input id="consultation-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com" aria-describedby="email-notice" required></div>
+    </div>
+    <div id="name-step" hidden>
+     <h2 class="funnel-question">What’s your first name?</h2>
+     <p class="funnel-help">Next, you’ll choose a time for your 10-minute consultation.</p>
+     <div class="funnel-field"><label for="consultation-first-name">First name</label><input id="consultation-first-name" name="firstName" type="text" autocomplete="given-name" maxlength="80" placeholder="Your first name" required disabled></div>
+    </div>
+    <div class="funnel-trap" aria-hidden="true"><label for="consultation-website">Website</label><input id="consultation-website" type="text" name="website" tabindex="-1" autocomplete="off"></div>
+    <button class="funnel-next" id="funnel-next" type="submit">Next</button>
+    <p class="save-status" id="save-status" role="status" aria-live="polite"></p>
+    <p class="funnel-policies"><a href="/privacy-policy/">Privacy Policy</a> · <a href="/terms-of-service/">Terms of Service</a></p>
+   </form>
+  <section class="consultation campaign-consultation" id="consultation-step" aria-labelledby="consultation-title" hidden>
+   <h2 id="consultation-title" tabindex="-1">Schedule a 10-minute consultation</h2>
+   <p class="lede" id="consultation-note">A no-hassle call to answer your questions before you decide whether to book a session.</p>
+   <div class="calendar" id="booking-calendar" role="group" aria-label="Phone call booking calendar" aria-describedby="consultation-note" tabindex="-1">
+    <iframe id="mab-consultation-calendar" data-src="https://api.leadconnectorhq.com/widget/booking/ZrkvHT5lRBPoZ3OMO5tz" title="Book a consultation with Mark Andrew" loading="eager"></iframe>
+   </div>
+  </section>
+   <noscript><style>#consultation-details,#funnel-progress{display:none!important}</style><p class="fallback">Please enable JavaScript to save one answer at a time and choose a consultation time, or <a href="mailto:mark@markandrewphotography.com">email Mark for help</a>.</p></noscript>
   </section>
   <section class="campaign-portfolio" aria-label="Selected portraits">
    <ul class="campaign-portfolio__grid" role="list">
@@ -102,14 +121,6 @@
           width="400" height="600" loading="lazy" decoding="async" alt="Pearl fringe under blue studio light with a rainbow prism flare.">
     </li>
    </ul>
-  </section>
-  <section class="consultation campaign-consultation" id="consultation-step" aria-labelledby="consultation-title" hidden>
-   <p class="funnel-step">Step 2 of 2 · Choose a time</p>
-   <h2 id="consultation-title" tabindex="-1">Schedule a 10-minute consultation</h2>
-   <p class="lede" id="consultation-note">A no-hassle call to answer your questions before you decide whether to book a session.</p>
-   <div class="calendar" id="booking-calendar" role="group" aria-label="Phone call booking calendar" aria-describedby="consultation-note" tabindex="-1">
-    <iframe id="mab-consultation-calendar" data-src="https://api.leadconnectorhq.com/widget/booking/ZrkvHT5lRBPoZ3OMO5tz" title="Book a consultation with Mark Andrew" loading="eager"></iframe>
-   </div>
   </section>
  </main>
  <footer class="footer"><div class="nav-inner"><span>Mark Andrew Boudoir</span><span>South Bend, Indiana and the Greater Michiana area</span></div></footer>

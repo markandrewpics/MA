@@ -66,10 +66,10 @@ test('video proxy streams only the fixed file and preserves byte ranges', async 
 
 test('two unlisted companion campaigns match the live gallery and booking sequence', () => {
   const model = readFileSync('american-beauty/index.html', 'utf8');
-  const layout = html => html.match(/  <section class="campaign-portfolio"[\s\S]*?(?=  <section class="consultation)/)?.[0];
+  const layout = html => html.match(/  <section class="campaign-portfolio"[\s\S]*?<\/section>/)?.[0];
   assert.ok(layout(model));
   assert.equal((layout(model).match(/loading="lazy"/g) || []).length, 8);
-  assert.match(model, /id="lead-capture"[\s\S]+aria-label="Selected portraits"[\s\S]+id="consultation-step"[^>]+hidden/);
+  assert.match(model, /id="lead-capture"[\s\S]+id="consultation-step"[^>]+hidden[\s\S]+aria-label="Selected portraits"/);
   const sitemap = readFileSync('sitemap.xml', 'utf8');
   for (const [path, label] of [['birthday-boudoir', 'A portrait experience for your birthday'], ['50-off-boudoir', 'A guided boudoir portrait experience']]) {
     const html = readFileSync(`${path}/index.html`, 'utf8');

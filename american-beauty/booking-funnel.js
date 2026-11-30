@@ -1,29 +1,67 @@
-/* GHL owns contact persistence and redirects here only after a successful save.
- * Never infer a successful submission from a click, iframe load or timer.
- * The query also lets a returning visitor reopen their calendar without
- * storing personal details in this page, localStorage or analytics.
- */
+/* Each Next waits for a verified GoHighLevel save. No timers, clicks or query
+ * flags count as a saved answer. Contact details stay out of the page URL. */
 (() => {
-  if (new URLSearchParams(window.location.search).get('consultation') !== '1') return;
-  const lead = document.getElementById('lead-capture');
-  const step = document.getElementById('consultation-step');
+  const root = document.getElementById('lead-capture');
+  const form = document.getElementById('consultation-details');
+  const emailPanel = document.getElementById('email-step');
+  const namePanel = document.getElementById('name-step');
+  const email = document.getElementById('consultation-email');
+  const firstName = document.getElementById('consultation-first-name');
+  const progress = document.getElementById('funnel-progress');
+  const status = document.getElementById('save-status');
+  const next = document.getElementById('funnel-next');
+  const calendarStep = document.getElementById('consultation-step');
   const calendar = document.getElementById('mab-consultation-calendar');
   const jump = document.getElementById('campaign-next-step');
-  if (!lead || !step || !calendar?.dataset.src) return;
-  calendar.src = calendar.dataset.src;
-  lead.hidden = true;
-  step.hidden = false;
-  if (jump) {
-    jump.href = '#booking-calendar';
-    jump.textContent = 'Schedule a 10-minute consultation';
+  if (!root || !form || !email || !firstName || !calendar?.dataset.src) return;
+  let step = 'email', session = '', busy = false;
+  const campaign = root.dataset.campaign;
+  function showError(message) {
+    status.textContent = message;
+    status.dataset.state = 'error';
   }
-  if (window.location.hash === '#booking-calendar') {
-    const showStep = () => {
-      document.getElementById('consultation-title')?.focus({ preventScroll: true });
-      step.scrollIntoView({ block: 'start' });
-    };
-    // Portraits above the calendar can change the layout while loading.
-    if (document.readyState === 'complete') showStep();
-    else window.addEventListener('load', showStep, { once: true });
+  function openCalendar() {
+    form.hidden = true;
+    calendarStep.hidden = false;
+    progress.textContent = 'Step 3 of 3 · Choose a time';
+    calendar.src = calendar.dataset.src;
+    if (jump) jump.textContent = 'Schedule a 10-minute consultation';
+    document.getElementById('consultation-title')?.focus({ preventScroll: true });
+    root.scrollIntoView({ block: 'start' });
   }
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (busy) return;
+    const input = step === 'email' ? email : firstName;
+    if (!input.reportValidity()) return;
+    busy = true; next.disabled = true; next.textContent = 'Saving…';
+    status.textContent = 'Saving your answer…'; status.dataset.state = 'saving';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 55000);
+    try {
+      const response = await fetch('/api/consultation-funnel', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', signal: controller.signal,
+        body: JSON.stringify({ step, campaign, ...(step === 'email' ? { email: email.value } : { session, firstName: firstName.value }), website: document.getElementById('consultation-website')?.value || '' }),
+      });
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) throw new Error(result.error || 'We couldn’t confirm your answer was saved. Please click Next to try again.');
+      if (step === 'email') {
+        if (result.saved !== 'email' || typeof result.session !== 'string' || !result.session) throw new Error('We couldn’t confirm your email was saved. Please click Next to try again.');
+        session = result.session; step = 'name'; emailPanel.hidden = true; namePanel.hidden = false;
+        email.disabled = true; firstName.disabled = false;
+        progress.textContent = 'Step 2 of 3 · Your first name';
+        status.textContent = 'Your email is saved.'; status.dataset.state = 'saved';
+        firstName.focus({ preventScroll: true }); root.scrollIntoView({ block: 'start' });
+      } else {
+        if (result.saved !== 'firstName' || !calendar.dataset.src.endsWith('/' + result.calendar)) throw new Error('We couldn’t confirm your name was saved. Please click Next to try again.');
+        status.textContent = 'Your details are saved.'; status.dataset.state = 'saved';
+        openCalendar();
+      }
+    } catch (error) {
+      const message = error.name === 'AbortError' ? 'Saving is taking longer than expected.' : error.message || 'We couldn’t confirm your answer was saved.';
+      showError(/try again/i.test(message) ? message : message + ' Please click Next to try again.');
+    } finally {
+      clearTimeout(timeout); busy = false; next.disabled = false; next.textContent = 'Next';
+    }
+  });
 })();

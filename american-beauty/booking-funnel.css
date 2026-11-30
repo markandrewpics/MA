@@ -2,27 +2,31 @@
 .campaign-lead {
   max-width: 46rem;
   margin: 0 auto 2.5rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid #f09a6945;
+  border-radius: 10px;
+  background: var(--navy);
   scroll-margin-top: 1rem;
   text-align: center;
 }
-.funnel-step {
-  color: var(--peach);
-  font-size: .95rem;
-  margin: 0 0 1rem;
-}
-.campaign-lead-form {
-  display: block;
-  width: 100%;
-  min-height: 820px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--navy);
-}
-.campaign-consultation #consultation-title {
-  font-family: var(--serif);
-  font-size: clamp(1.9rem, 4vw, 2.8rem);
-  line-height: 1.12;
-}
-@media (max-width: 600px) {
-  .campaign-lead-form { min-height: 900px; }
-}
+.funnel-logo { width: 170px; height: auto; margin: 0 auto 1.25rem; }
+.funnel-step { color: var(--peach); font-size: .9rem; margin: 0 0 1.3rem; }
+.funnel-question { font: 400 clamp(1.9rem, 5vw, 2.6rem)/1.12 var(--serif); margin: 0 0 .8rem; }
+.funnel-help { color: var(--muted); max-width: 30rem; margin: 0 auto 1.5rem; }
+.funnel-field { text-align: left; max-width: 29rem; margin: 0 auto; }
+.funnel-field label { display: block; margin: 0 0 .4rem; }
+.funnel-field input { width: 100%; min-height: 52px; border: 1px solid #ced3df; border-radius: 5px; padding: .85rem 1rem; font: inherit; font-size: 1rem; color: var(--navy); background: #fff; }
+.funnel-field input:focus-visible, .funnel-next:focus-visible { outline: 2px solid var(--peach); outline-offset: 3px; }
+.funnel-next { display: block; width: min(100%,29rem); min-height: 52px; margin: 1.25rem auto 0; border: 1px solid var(--peach); border-radius: 5px; background: var(--peach); color: var(--navy); font: 600 1.05rem Jost,system-ui,sans-serif; cursor: pointer; }
+.funnel-next:hover { background: var(--white); border-color: var(--white); }
+.funnel-next:disabled { opacity: .65; cursor: wait; }
+.save-status { min-height: 1.6em; margin: .8rem 0 0; font-size: .95rem; color: var(--muted); }
+.save-status[data-state="error"] { color: #ffc5ae; }
+.funnel-policies { color: var(--muted); font-size: .85rem; margin: .75rem 0 0; }
+.funnel-policies a { text-underline-offset: .2em; }
+.funnel-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.campaign-lead .campaign-consultation { margin: 0; }
+.campaign-lead #consultation-title { font-family: var(--serif); font-size: clamp(1.9rem,4vw,2.8rem); line-height: 1.12; }
+.campaign-lead #consultation-title:focus { outline: none; }
+.campaign-lead .calendar { margin-top: 1.25rem; }
+@media(max-width:600px) { .campaign-lead { padding: 1.2rem .9rem; } .funnel-logo { width: 145px; } }
