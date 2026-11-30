@@ -10,6 +10,7 @@
  <link rel="icon" href="/american-beauty/assets/boudoir-logo-300.png">
  <link rel="stylesheet" href="/american-beauty/style.css">
  <link rel="stylesheet" href="/american-beauty/portfolio.css">
+ <link rel="stylesheet" href="/american-beauty/booking-funnel.css">
 </head>
 <body>
  <a class="skip" href="#main">Skip to content</a>
@@ -39,8 +40,17 @@
    </figure>
   </section>
   <div class="campaign-booking-jump">
-   <a class="booking-cta" href="#booking-calendar">Schedule a phone call to get started</a>
+   <a class="booking-cta" id="campaign-next-step" href="#lead-capture">See available times</a>
   </div>
+  <section class="campaign-lead" id="lead-capture" aria-label="50% Off Boudoir consultation request">
+   <p class="funnel-step">Step 1 of 2 · Your details</p>
+   <iframe id="inline-kRizNJEFMv6tPk1s77tn" class="campaign-lead-form"
+    src="https://link.disruptormarketing.io/widget/form/kRizNJEFMv6tPk1s77tn"
+    data-layout="{'id':'INLINE'}" data-trigger-type="alwaysShow" data-activation-type="alwaysActivated"
+    data-deactivation-type="neverDeactivate" data-form-id="kRizNJEFMv6tPk1s77tn" data-layout-iframe-id="inline-kRizNJEFMv6tPk1s77tn"
+    title="50% Off Boudoir: name and email" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+   <p class="fallback">Having trouble? <a href="https://link.disruptormarketing.io/widget/form/kRizNJEFMv6tPk1s77tn">Open the name-and-email form</a>. If your details do not save, please retry before choosing a time.</p>
+  </section>
   <section class="campaign-portfolio" aria-label="Selected portraits">
    <ul class="campaign-portfolio__grid" role="list">
     <li class="campaign-portfolio__tile">
@@ -93,15 +103,18 @@
     </li>
    </ul>
   </section>
-  <section class="consultation campaign-consultation" aria-labelledby="consultation-title">
-   <h2 id="consultation-title" class="booking-cta-wrap"><a class="booking-cta" href="#booking-calendar">Schedule my phone call to get started</a></h2>
-   <div class="calendar" id="booking-calendar" role="group" aria-label="Phone call booking calendar" tabindex="-1">
-    <iframe id="mab-consultation-calendar" src="https://api.leadconnectorhq.com/widget/booking/ZrkvHT5lRBPoZ3OMO5tz" title="Book a consultation with Mark Andrew" loading="eager"></iframe>
+  <section class="consultation campaign-consultation" id="consultation-step" aria-labelledby="consultation-title" hidden>
+   <p class="funnel-step">Step 2 of 2 · Choose a time</p>
+   <h2 id="consultation-title" tabindex="-1">Schedule a 10-minute consultation</h2>
+   <p class="lede" id="consultation-note">A no-hassle call to answer your questions before you decide whether to book a session.</p>
+   <div class="calendar" id="booking-calendar" role="group" aria-label="Phone call booking calendar" aria-describedby="consultation-note" tabindex="-1">
+    <iframe id="mab-consultation-calendar" data-src="https://api.leadconnectorhq.com/widget/booking/ZrkvHT5lRBPoZ3OMO5tz" title="Book a consultation with Mark Andrew" loading="eager"></iframe>
    </div>
   </section>
  </main>
  <footer class="footer"><div class="nav-inner"><span>Mark Andrew Boudoir</span><span>South Bend, Indiana and the Greater Michiana area</span></div></footer>
  <script src="https://api.leadconnectorhq.com/js/form_embed.js" defer></script>
  <script src="/american-beauty/video.js" defer></script>
+ <script src="/american-beauty/booking-funnel.js" defer></script>
 </body>
 </html>

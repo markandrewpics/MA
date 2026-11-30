@@ -66,18 +66,17 @@ test('video proxy streams only the fixed file and preserves byte ranges', async 
 
 test('two unlisted companion campaigns match the live gallery and booking sequence', () => {
   const model = readFileSync('american-beauty/index.html', 'utf8');
-  const layout = html => html.match(/  <div class="campaign-booking-jump">[\s\S]*?(?= <\/main>)/)?.[0];
+  const layout = html => html.match(/  <section class="campaign-portfolio"[\s\S]*?(?=  <section class="consultation)/)?.[0];
   assert.ok(layout(model));
   assert.equal((layout(model).match(/loading="lazy"/g) || []).length, 8);
-  assert.match(layout(model), /href="#booking-calendar">Schedule a phone call to get started[\s\S]+aria-label="Selected portraits"[\s\S]+href="#booking-calendar">Schedule my phone call to get started[\s\S]+id="booking-calendar"[\s\S]+<iframe/);
+  assert.match(model, /id="lead-capture"[\s\S]+aria-label="Selected portraits"[\s\S]+id="consultation-step"[^>]+hidden/);
   const sitemap = readFileSync('sitemap.xml', 'utf8');
   for (const [path, label] of [['birthday-boudoir', 'A portrait experience for your birthday'], ['50-off-boudoir', 'A guided boudoir portrait experience']]) {
     const html = readFileSync(`${path}/index.html`, 'utf8');
     assert.match(html, /noindex, nofollow/);
     assert.doesNotMatch(html, /<body class="american-beauty"|rose-petal-texture/i);
     assert.ok(html.includes(label));
-    const maskCalendar = section => section.replace(/widget\/booking\/[A-Za-z0-9]+/, 'widget/booking/CALENDAR');
-    assert.equal(maskCalendar(layout(html)), maskCalendar(layout(model)));
+    assert.equal(layout(html), layout(model));
     assert.ok(html.includes('/american-beauty/portfolio.css'));
     assert.match(html, /<video[\s\S]+<source src="\/api\/american-beauty-video"[\s\S]+<iframe[^>]+api.leadconnectorhq.com/);
     assert.match(html, /poster="\/american-beauty\/assets\/mark-video-poster.webp"/);
@@ -96,7 +95,7 @@ test('each campaign embeds its own consultation calendar', () => {
   assert.equal(new Set(Object.values(campaigns)).size, 3);
   for (const [slug, id] of Object.entries(campaigns)) {
     const html = readFileSync(`${slug}/index.html`, 'utf8');
-    const urls = [...html.matchAll(/<iframe[^>]+src="https:\/\/api\.leadconnectorhq\.com\/widget\/booking\/([^"]+)"/g)];
+    const urls = [...html.matchAll(/<iframe[^>]+data-src="https:\/\/api\.leadconnectorhq\.com\/widget\/booking\/([^"]+)"/g)];
     assert.deepEqual(urls.map(match => match[1]), [id], slug);
     assert.doesNotMatch(html, /b7eSmyInmj2pwqIQesEp/);
   }
