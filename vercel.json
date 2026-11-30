@@ -534,6 +534,9 @@
     },
     "api/photo-critiques/index.js": {
       "maxDuration": 60
+    },
+    "api/consultation-funnel/index.js": {
+      "maxDuration": 60
     }
   }
 }
