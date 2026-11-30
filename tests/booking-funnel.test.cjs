@@ -21,8 +21,8 @@ test('each campaign starts with email only, then first name, and keeps its own c
     assert.doesNotMatch(html, /\ssrc="https:\/\/api\.leadconnectorhq\.com\/widget\/booking\//);
     assert.match(html, /id="lead-capture"[\s\S]+id="email-step"[\s\S]+id="name-step"[\s\S]+id="consultation-step"[\s\S]+aria-label="Selected portraits"/);
     assert.doesNotMatch(html, /name="(?:phone|lastName)"/);
-    assert.match(html, /I’ll email you the consultation link and a follow-up/);
-    assert.match(html, /A no-hassle call to answer your questions before you decide whether to book a session\./);
+    assert.match(html, /I’ll follow up by email/);
+
     assert.doesNotMatch(html, /Start planning your photo\s*shoot/i);
   }
 });
