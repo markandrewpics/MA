@@ -21,8 +21,8 @@ test('each campaign captures name and email together before its own calendar', (
     assert.ok(html.includes(`data-src="https://api.leadconnectorhq.com/widget/booking/${calendar}"`));
     assert.doesNotMatch(html, /\ssrc="https:\/\/api\.leadconnectorhq\.com\/widget\/booking\//);
     assert.doesNotMatch(html, /name="(?:phone|lastName)"/);
-    assert.match(html, /I’ll follow up by email/);
-    assert.ok(html.replace(/<[^>]*>/g,'').includes('Schedule a 10-minute no-hassle consultation to answer all your questions before booking a session.'));
+    assert.doesNotMatch(html, /email-notice|I’ll follow up by email|Want more information/);
+    assert.match(html, /<h2 id="consultation-title"[^>]*>Schedule a 10-minute no-hassle consultation to answer all your questions,[^<]+<\/h2>/);
     assert.doesNotMatch(html, /Start planning your photo\s*shoot/i);
   }
 });

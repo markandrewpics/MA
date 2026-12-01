@@ -10,9 +10,7 @@
   text-align: center;
 }
 .funnel-step { color: var(--peach); font-size: .9rem; margin: 0 0 1.3rem; }
-.funnel-question { font: 400 clamp(1.9rem, 5vw, 2.6rem)/1.12 var(--serif); margin: 0 0 .8rem; }
-.funnel-celebrate { color: var(--peach); font: 400 clamp(1.5rem, 4vw, 1.9rem)/1.2 var(--serif); margin: 1.2rem 0 .65rem; }
-.funnel-notice { color: var(--muted); max-width: 29rem; margin: .9rem auto 0; font-size: .9rem; line-height: 1.5; }
+.funnel-question { font: 700 clamp(2.4rem, 6vw, 3.2rem)/1.08 var(--serif); margin: 0 0 1rem; text-wrap: balance; }
 .funnel-help { color: var(--muted); max-width: 30rem; margin: 0 auto 1.5rem; }
 .funnel-field { text-align: left; max-width: 29rem; margin: 0 auto; }
 .funnel-field + .funnel-field { margin-top: 1rem; }
@@ -28,9 +26,7 @@
 .funnel-policies a { text-underline-offset: .2em; }
 .funnel-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .campaign-lead .campaign-consultation { margin: 0; }
-.campaign-lead #consultation-title { font-family: var(--serif); font-size: clamp(1.9rem,4vw,2.8rem); line-height: 1.12; }
+.campaign-lead #consultation-title { font: 600 clamp(1.7rem, 4vw, 2.3rem)/1.25 var(--serif); text-wrap: balance; }
 .campaign-lead #consultation-title:focus { outline: none; }
 .campaign-lead .calendar { margin-top: 1.25rem; }
 @media(max-width:600px) { .campaign-lead { padding: 1.2rem .9rem; } }
-
-#consultation-title .consultation-purpose { display: block; margin: .8rem auto 0; color: var(--muted); font: 400 1.1rem/1.55 Jost,system-ui,sans-serif; text-transform: none; letter-spacing: normal; }
