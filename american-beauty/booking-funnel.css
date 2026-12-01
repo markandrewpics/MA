@@ -14,6 +14,7 @@
 .funnel-question { font: 400 clamp(1.9rem, 5vw, 2.6rem)/1.12 var(--serif); margin: 0 0 .8rem; }
 .funnel-help { color: var(--muted); max-width: 30rem; margin: 0 auto 1.5rem; }
 .funnel-field { text-align: left; max-width: 29rem; margin: 0 auto; }
+.funnel-field + .funnel-field { margin-top: 1rem; }
 .funnel-field label { display: block; margin: 0 0 .4rem; }
 .funnel-field input { width: 100%; min-height: 52px; border: 1px solid #ced3df; border-radius: 5px; padding: .85rem 1rem; font: inherit; font-size: 1rem; color: var(--navy); background: #fff; }
 .funnel-field input:focus-visible, .funnel-next:focus-visible { outline: 2px solid var(--peach); outline-offset: 3px; }
@@ -30,3 +31,5 @@
 .campaign-lead #consultation-title:focus { outline: none; }
 .campaign-lead .calendar { margin-top: 1.25rem; }
 @media(max-width:600px) { .campaign-lead { padding: 1.2rem .9rem; } .funnel-logo { width: 145px; } }
+
+#consultation-title .consultation-purpose { display: block; margin: .8rem auto 0; color: var(--muted); font: 400 1.1rem/1.55 Jost,system-ui,sans-serif; text-transform: none; letter-spacing: normal; }

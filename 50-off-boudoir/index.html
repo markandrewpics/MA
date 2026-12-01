@@ -44,30 +44,24 @@
   </div>
   <section class="campaign-lead" id="lead-capture" data-campaign="50-off-boudoir" aria-label="Consultation request">
    <img class="funnel-logo" src="https://markandrewboudoir.com/uploads/email/logo-rosegold.png" alt="Mark Andrew Boudoir" width="170" height="112">
-   <p class="funnel-step" id="funnel-progress" aria-live="polite">Step 1 of 3 · Your email</p>
+   <p class="funnel-step" id="funnel-progress" aria-live="polite">Step 1 of 2 · Your details</p>
    <form id="consultation-details" method="post">
-    <div id="email-step">
-     <h2 class="funnel-question">What’s your email address?</h2>
-     <p class="funnel-help" id="email-notice">Next, choose a time for a quick call. If you don’t book today, I’ll follow up by email. You can unsubscribe at any time.</p>
-     <div class="funnel-field"><label for="consultation-email">Email address</label><input id="consultation-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com" aria-describedby="email-notice" required></div>
-    </div>
-    <div id="name-step" hidden>
-     <h2 class="funnel-question">What’s your first name?</h2>
-     <p class="funnel-help">Next, you’ll choose a time for your 10-minute consultation.</p>
-     <div class="funnel-field"><label for="consultation-first-name">First name</label><input id="consultation-first-name" name="firstName" type="text" autocomplete="given-name" maxlength="80" placeholder="Your first name" required disabled></div>
-    </div>
+    <h2 class="funnel-question">Your name and email</h2>
+    <p class="funnel-help" id="email-notice">Enter your details, then choose a time. If you haven’t booked, I’ll follow up by email. You can unsubscribe at any time.</p>
+    <div class="funnel-field"><label for="consultation-first-name">First name</label><input id="consultation-first-name" name="firstName" type="text" autocomplete="given-name" maxlength="80" placeholder="Your first name" required></div>
+    <div class="funnel-field"><label for="consultation-email">Email address</label><input id="consultation-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com" aria-describedby="email-notice" required></div>
     <div class="funnel-trap" aria-hidden="true"><label for="consultation-website">Website</label><input id="consultation-website" type="text" name="website" tabindex="-1" autocomplete="off"></div>
     <button class="funnel-next" id="funnel-next" type="submit">Next</button>
     <p class="save-status" id="save-status" role="status" aria-live="polite"></p>
     <p class="funnel-policies"><a href="/privacy-policy/">Privacy Policy</a> · <a href="/terms-of-service/">Terms of Service</a></p>
    </form>
   <section class="consultation campaign-consultation" id="consultation-step" aria-labelledby="consultation-title" hidden>
-   <h2 id="consultation-title" tabindex="-1">Schedule a 10-minute consultation</h2>
+   <h2 id="consultation-title" tabindex="-1">Schedule a 10-minute no-hassle consultation <span class="consultation-purpose">to answer all your questions before booking a session.</span></h2>
    <div class="calendar" id="booking-calendar" role="group" aria-label="Phone call booking calendar" tabindex="-1">
     <iframe id="mab-consultation-calendar" data-src="https://api.leadconnectorhq.com/widget/booking/ZrkvHT5lRBPoZ3OMO5tz" title="Book a consultation with Mark Andrew" loading="eager"></iframe>
    </div>
   </section>
-   <noscript><style>#consultation-details,#funnel-progress{display:none!important}</style><p class="fallback">Please enable JavaScript to save one answer at a time and choose a consultation time, or <a href="mailto:mark@markandrewphotography.com">email Mark for help</a>.</p></noscript>
+   <noscript><style>#consultation-details,#funnel-progress{display:none!important}</style><p class="fallback">Please enable JavaScript to save your details and choose a consultation time, or <a href="mailto:mark@markandrewphotography.com">email Mark for help</a>.</p></noscript>
   </section>
   <section class="campaign-portfolio" aria-label="Selected portraits">
    <ul class="campaign-portfolio__grid" role="list">
