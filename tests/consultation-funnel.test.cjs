@@ -10,7 +10,7 @@ function fixture(initial = {}) {
   const calls = [];
   async function api(path, method = 'GET', body) {
     calls.push({ path, method, body });
-    if (path === '/contacts/upsert') { Object.assign(record, { email: body.email, source: body.source }); return { contact: { id: record.id } }; }
+    if (path === '/contacts/upsert') { Object.assign(record, { email: body.email, source: body.source, ...(Object.hasOwn(body, 'firstName') ? { firstName: body.firstName } : {}) }); return { contact: { id: record.id } }; }
     if (path.endsWith('/tags')) { record.tags = [...new Set([...record.tags, ...body.tags])]; return { tags: record.tags }; }
     if (path === '/contacts/' + record.id && method === 'PUT') { Object.assign(record, body); return { contact: structuredClone(record) }; }
     if (path === '/contacts/' + record.id) return { contact: structuredClone(record) };
@@ -97,4 +97,48 @@ test('HTTP provider failure returns retry guidance instead of a success-shaped r
   const handler = makeHandler({ PHOTO_GHL_TOKEN: c.token, PHOTO_LINK_SECRET: c.key }, () => async () => { throw Error('Do not leak provider internals'); });
   const r = response(); await handler({ method: 'POST', headers: { origin: 'https://www.markandrewboudoir.com', 'content-type': 'application/json' }, body: { step: 'email', campaign: slug, email: address } }, r);
   assert.equal(r.statusCode, 503); assert.match(r.body.error, /Next to try again/); assert.equal(r.body.ok, undefined); assert.doesNotMatch(r.body.error, /provider internals/);
+});
+
+test('combined details save name and email before enrollment and return the correct campaign calendar', async () => {
+  for (const campaign of Object.keys(core.CAMPAIGNS)) {
+    const f = fixture({ lastName: 'Existing', phone: '+12025550199', tags: ['existing-tag'] });
+    const result = await f.service.saveDetails({ campaign, firstName: '  Élodie  ', email: ' Person@Example.Test ' });
+    assert.deepEqual(result, { ok: true, saved: 'details', calendar: core.CAMPAIGNS[campaign].calendar });
+    assert.deepEqual(f.calls.slice(0, 3).map(x => x.method), ['POST', 'GET', 'POST']);
+    assert.equal(f.calls[0].body.firstName, 'Élodie');
+    assert.equal(f.calls[0].body.email, address);
+    assert.equal(f.record.source, core.CAMPAIGNS[campaign].source);
+    assert.equal(f.record.lastName, 'Existing'); assert.equal(f.record.phone, '+12025550199');
+    await f.service.saveDetails({ campaign, firstName: 'Élodie', email: address });
+    assert.equal(f.calls.filter(x => x.path.endsWith('/tags')).length, 1);
+    assert.ok(f.record.tags.includes('existing-tag'));
+  }
+});
+test('combined save rejects missing answers before any write and unverified names before enrollment', async () => {
+  const f = fixture();
+  for (const change of [{ firstName: '' }, { firstName: ' ' }, { firstName: '<script>' }, { email: 'bad' }]) {
+    await assert.rejects(() => f.service.saveDetails({ campaign: slug, firstName: 'Test', email: address, ...change }));
+  }
+  assert.equal(f.calls.length, 0);
+  const service = core.createService(c, async (path, method, body) => {
+    const r = await f.api(path, method, body);
+    if (method === undefined && r.contact) r.contact.firstName = 'Not saved';
+    return r;
+  });
+  await assert.rejects(() => service.saveDetails({ campaign: slug, firstName: 'Test', email: address }));
+  assert.equal(f.calls.filter(x => x.path.endsWith('/tags')).length, 0);
+});
+test('combined details respect booked contacts and opt-outs without resetting fields', async () => {
+  for (const state of [{ dnd: true }, { dndSettings: { email: { status: 'active' } } }, ...core.BOOKED.map(tag => ({ tags: [tag] }))]) {
+    const f = fixture(state);
+    assert.equal((await f.service.saveDetails({ campaign: slug, firstName: 'Test', email: address })).saved, 'details');
+    assert.equal(f.calls.filter(x => x.path.endsWith('/tags')).length, 0);
+    for (const [key, value] of Object.entries(state)) assert.deepEqual(f.record[key], value);
+  }
+});
+test('HTTP combined request returns success only after persisted details are verified', async () => {
+  const f = fixture(); const handler = makeHandler({ PHOTO_GHL_TOKEN: c.token, PHOTO_LINK_SECRET: c.key }, () => f.api);
+  const r = response();
+  await handler({ method: 'POST', headers: { origin: 'https://www.markandrewboudoir.com', 'content-type': 'application/json' }, body: { step: 'details', campaign: slug, firstName: 'Test', email: address } }, r);
+  assert.equal(r.statusCode, 200); assert.equal(r.body.saved, 'details'); assert.equal(f.record.firstName, 'Test');
 });

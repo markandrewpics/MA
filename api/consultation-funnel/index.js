@@ -22,13 +22,13 @@ function makeHandler(env = process.env, apiFactory = core.createApi) {
       body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
       if (!body || Array.isArray(body) || Buffer.byteLength(JSON.stringify(body)) > 4096) throw Error();
     } catch { return res.status(400).json({ error: 'Please check your answer and try again.' }); }
-    if (body.website || !['email', 'name'].includes(body.step)) return res.status(400).json({ error: 'Please check your answer and try again.' });
+    if (body.website || !['details', 'email', 'name'].includes(body.step)) return res.status(400).json({ error: 'Please check your details and try again.' });
     const ip = String(req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim();
     if (limited(ip)) return res.status(429).json({ error: 'Too many attempts. Please wait a few minutes, then click Next again.' });
     if (!core.ready(c)) return res.status(503).json({ error: 'We couldn’t save your answer just now. Please try again shortly.' });
     try {
       const service = core.createService(c, apiFactory(c));
-      const result = body.step === 'email' ? await service.saveEmail(body) : await service.saveName(body);
+      const result = body.step === 'details' ? await service.saveDetails(body) : body.step === 'email' ? await service.saveEmail(body) : await service.saveName(body);
       return res.status(200).json(result);
     } catch (e) {
       return res.status(e instanceof core.PublicError ? e.status : 503).json({ error: e instanceof core.PublicError ? e.message : 'We couldn’t confirm that your answer was saved. Please click Next to try again.' });
