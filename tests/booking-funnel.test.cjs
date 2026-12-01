@@ -16,7 +16,7 @@ test('each campaign captures name and email together before its own calendar', (
     assert.match(html, /id="consultation-email"[^>]+required/);
     assert.match(html, /id="consultation-details"[\s\S]+id="consultation-first-name"[\s\S]+id="consultation-email"[\s\S]+<\/form>/);
     assert.doesNotMatch(html, /id="(?:name-step|email-step)"|required disabled|Step [123] of 3/);
-    assert.match(html, /Step 1 of 2/);
+    assert.doesNotMatch(html, /Step 1 of 2|Your name and email|class="funnel-logo"/);
     assert.match(html, /id="consultation-step"[^>]+hidden/);
     assert.ok(html.includes(`data-src="https://api.leadconnectorhq.com/widget/booking/${calendar}"`));
     assert.doesNotMatch(html, /\ssrc="https:\/\/api\.leadconnectorhq\.com\/widget\/booking\//);
