@@ -11,6 +11,7 @@
  <link rel="stylesheet" href="/american-beauty/style.css">
  <link rel="stylesheet" href="/american-beauty/portfolio.css">
  <link rel="stylesheet" href="/american-beauty/booking-funnel.css">
+ <script src="/american-beauty/engagement.js" defer></script>
 </head>
 <body class="american-beauty">
  <a class="skip" href="#main">Skip to content</a>
@@ -42,7 +43,7 @@
    <a class="booking-cta" id="campaign-next-step" href="#lead-capture">See available times</a>
   </div>
   <section class="campaign-lead" id="lead-capture" data-campaign="american-beauty" aria-label="Consultation request">
-   <form id="consultation-details" method="post">
+   <form id="consultation-details" method="post" data-clarity-mask="true">
     <h2 class="funnel-question">It's time to celebrate you</h2>
     <p class="funnel-help"><strong>Fill out the form below to inquire about a boudoir session!</strong></p>
     <div class="funnel-field"><label for="consultation-first-name">First name</label><input id="consultation-first-name" name="firstName" type="text" autocomplete="given-name" maxlength="80" placeholder="Your first name" required></div>
@@ -55,7 +56,7 @@
   <section class="consultation campaign-consultation" id="consultation-step" aria-labelledby="consultation-title" hidden>
    <p class="funnel-step" id="funnel-progress" aria-live="polite">Step 2 of 2 · Choose a time</p>
    <h2 id="consultation-title" tabindex="-1">Schedule a 10-minute no-hassle consultation to answer all your questions, and schedule and book your limited edition Valentine's Day boudoir shoot.</h2>
-   <div class="calendar" id="booking-calendar" role="group" aria-label="Phone call booking calendar" tabindex="-1">
+   <div class="calendar" id="booking-calendar" data-clarity-mask="true" role="group" aria-label="Phone call booking calendar" tabindex="-1">
     <iframe id="mab-consultation-calendar" data-src="https://api.leadconnectorhq.com/widget/booking/KIyfGdgoHpYfmvouiUQ8" title="Book a consultation with Mark Andrew" loading="eager"></iframe>
    </div>
   </section>
@@ -114,7 +115,7 @@
    </ul>
   </section>
  </main>
- <footer class="footer"><div class="nav-inner"><span>Mark Andrew Boudoir</span><span>South Bend, Indiana and the Greater Michiana area</span></div></footer>
+ <footer class="footer"><div class="nav-inner"><span>Mark Andrew Boudoir</span><span>South Bend, Indiana and the Greater Michiana area</span></div><p class="tracking-disclosure">We use Microsoft Clarity for heatmaps and visit recordings to improve these pages. <a href="/privacy-policy/#website-analytics">Privacy details</a>.</p></footer>
  <script src="https://api.leadconnectorhq.com/js/form_embed.js" defer></script>
  <script src="/american-beauty/video.js" defer></script>
  <script src="/american-beauty/booking-funnel.js" defer></script>

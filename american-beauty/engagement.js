@@ -1,0 +1,87 @@
+/* Campaign-only Clarity measurement. Never send form values or CRM identifiers. */
+(() => {
+  'use strict';
+  const allowedHosts = ['www.markandrewboudoir.com', 'markandrewboudoir.com'];
+  const campaign = window.location.pathname.match(/^\/(american-beauty|birthday-boudoir|50-off-boudoir)\/(?:index\.html)?$/)?.[1];
+  if (!campaign || !allowedHosts.includes(window.location.hostname)) return;
+  if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
+  if (window.mabEngagementLoaded) return;
+  window.mabEngagementLoaded = true;
+
+  window.clarity = window.clarity || function () {
+    (window.clarity.q = window.clarity.q || []).push(arguments);
+  };
+  const send = (...args) => {
+    try { window.clarity(...args); } catch (_) { /* Analytics must never block booking. */ }
+  };
+  // A single-page visit can be measured without cross-visit cookies or ad storage.
+  // Do not fabricate a visitor's consent or enable Microsoft Ads data sharing.
+  send('consentv2', { analytics_Storage: 'denied', ad_Storage: 'denied' });
+  send('set', 'campaign_page', campaign);
+  send('set', 'tracking_version', '2026-12-04');
+  send('set', 'traffic_type', new URLSearchParams(window.location.search).get('mab_tracking_test') === '1' ? 'verification' : 'visitor');
+
+  const sent = new Set();
+  const once = event => {
+    if (sent.has(event)) return;
+    sent.add(event);
+    send('event', event);
+  };
+  once('landing_page_view');
+  const tag = document.createElement('script');
+  tag.async = true;
+  tag.src = 'https://www.clarity.ms/tag/znrh63cw7y';
+  document.head.appendChild(tag);
+
+  const video = document.getElementById('studio-video');
+  if (video) {
+    const progress = () => {
+      if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+      // TimeRanges contains the unique portions actually played. Seeking forward
+      // or replaying a portion must not inflate the percentage watched.
+      let watched = 0;
+      for (let i = 0; i < video.played.length; i++) {
+        watched += Math.max(0, video.played.end(i) - video.played.start(i));
+      }
+      const percent = Math.min(100, 100 * watched / video.duration);
+      for (const milestone of [25, 50, 75]) {
+        if (percent >= milestone) once('video_watched_' + milestone);
+      }
+      // Allow the small rounding difference at the natural end of media.
+      if (video.ended && percent >= 99) once('video_completed');
+    };
+    video.addEventListener('playing', () => once('video_started'));
+    video.addEventListener('timeupdate', progress);
+    video.addEventListener('pause', progress);
+    video.addEventListener('ended', progress);
+    video.addEventListener('error', () => once('video_error'));
+  }
+
+  const form = document.getElementById('consultation-details');
+  if (form) {
+    form.addEventListener('input', () => once('form_started'), { once: true });
+    form.addEventListener('invalid', () => once('form_validation_error'), true);
+    form.addEventListener('submit', () => once('form_submit_attempt'), true);
+  }
+  document.getElementById('campaign-next-step')?.addEventListener('click', () => once('consultation_cta_clicked'));
+  const status = document.getElementById('save-status');
+  if (status) {
+    // Observe the existing verified-save state; do not replace the submission
+    // handler or count a Next click as a captured lead.
+    new MutationObserver(() => {
+      if (status.dataset.state === 'saved') once('form_saved');
+      if (status.dataset.state === 'error') once('form_save_error');
+    }).observe(status, { attributes: true, attributeFilter: ['data-state'] });
+  }
+  const calendarStep = document.getElementById('consultation-step');
+  if (calendarStep) {
+    new MutationObserver(() => {
+      if (!calendarStep.hidden) once('calendar_shown');
+    }).observe(calendarStep, { attributes: true, attributeFilter: ['hidden'] });
+  }
+  const calendar = document.getElementById('mab-consultation-calendar');
+  calendar?.addEventListener('load', () => {
+    if (calendar.getAttribute('src') && calendarStep && !calendarStep.hidden) once('calendar_frame_loaded');
+  });
+  // Calendar display/load is not a booking. Actual bookings remain GHL records.
+})();

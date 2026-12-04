@@ -30,3 +30,6 @@
 .campaign-lead #consultation-title:focus { outline: none; }
 .campaign-lead .calendar { margin-top: 1.25rem; }
 @media(max-width:600px) { .campaign-lead { padding: 1.2rem .9rem; } }
+
+.tracking-disclosure { max-width: 48rem; margin: 1rem auto 0; padding: 0 1.25rem; color: var(--muted); font-size: .8rem; line-height: 1.6; text-align: center; }
+.tracking-disclosure a { text-decoration: underline; text-underline-offset: .2em; }
