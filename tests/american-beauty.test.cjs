@@ -8,8 +8,8 @@ test('American Beauty is unlisted and the titled video comes before booking', ()
   const html = readFileSync('american-beauty/index.html', 'utf8');
   assert.match(html, /noindex, nofollow/);
   assert.match(html, /What to Expect at Your Photo Shoot/);
-  assert.match(html, /poster="\/american-beauty\/assets\/mark-video-poster.webp"/);
-  assert.ok(existsSync('american-beauty/assets/mark-video-poster.webp'));
+  assert.match(html, /poster="\/american-beauty\/assets\/studio-what-to-expect-20261204.webp"/);
+  assert.ok(existsSync('american-beauty/assets/studio-what-to-expect-20261204.webp'));
   assert.match(html, /<video[\s\S]+<source src="\/api\/american-beauty-video"[\s\S]+<iframe[^>]+api.leadconnectorhq.com/);
   assert.doesNotMatch(readFileSync('sitemap.xml','utf8'), /\/american-beauty\//);
 });
@@ -79,7 +79,7 @@ test('two unlisted companion campaigns match the live gallery and booking sequen
     assert.equal(layout(html), layout(model));
     assert.ok(html.includes('/american-beauty/portfolio.css'));
     assert.match(html, /<video[\s\S]+<source src="\/api\/american-beauty-video"[\s\S]+<iframe[^>]+api.leadconnectorhq.com/);
-    assert.match(html, /poster="\/american-beauty\/assets\/mark-video-poster.webp"/);
+    assert.match(html, /poster="\/american-beauty\/assets\/studio-what-to-expect-20261204.webp"/);
     assert.ok(!sitemap.includes(`/${path}/`));
     if (path === 'birthday-boudoir') assert.doesNotMatch(html, /\$\d|\d+% off/);
     else assert.match(html, /50% off the session fee/);
