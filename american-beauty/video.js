@@ -3,14 +3,6 @@
   const cover = document.getElementById('studio-video-play');
   const callout = document.getElementById('studio-video-callout');
   if (video) {
-    // Set the starting speed; viewers can still choose a different native speed.
-    const setStartingSpeed = () => {
-      video.defaultPlaybackRate = 1.2;
-      video.playbackRate = 1.2;
-    };
-    setStartingSpeed();
-    video.addEventListener('loadedmetadata', setStartingSpeed, {once: true});
-
     if (cover) {
       cover.hidden = false;
       video.controls = false;
