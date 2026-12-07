@@ -75,11 +75,15 @@ body.american-beauty .consultation .booking-cta-wrap{font-family:Jost,system-ui,
 #booking-calendar{scroll-margin-top:1rem}
 
 .film--video{aspect-ratio:auto;display:block;overflow:hidden;background:#0b111f;container-type:inline-size}.film--video::after{content:none}.film--video video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#0b111f}
+.watch-first{position:relative;z-index:1;display:block;width:max-content;max-width:calc(100% - 4.6rem);margin:0 0 1rem;padding:.15rem 0;min-height:44px;color:var(--peach);font:600 clamp(1.25rem,3.5vw,1.8rem)/1.35 Jost,system-ui,sans-serif;text-align:left;text-decoration:none}
+.watch-first:hover{color:var(--white)}
+.watch-first-arrow{position:absolute;left:calc(100% + .45rem);top:.15rem;width:4rem;height:4.1rem;pointer-events:none}
+@media(min-width:601px){.watch-first-arrow{width:4.6rem;height:4.7rem}}
 .video-cover[hidden]{display:none}
-.video-cover{position:absolute;inset:0;display:grid;place-items:center;width:100%;border:0;color:var(--peach);background:linear-gradient(180deg,transparent 45%,rgba(12,19,34,.12) 58%,rgba(12,19,34,.86) 91%,#0c1322);cursor:pointer;text-align:center}
+.video-cover{position:absolute;inset:0;display:grid;place-items:center;width:100%;border:0;color:var(--peach);background:linear-gradient(180deg,transparent 32%,rgba(12,19,34,.08) 45%,rgba(12,19,34,.9) 88%,#0c1322);cursor:pointer;text-align:center}
 .video-cover:focus-visible{outline:3px solid var(--peach);outline-offset:-5px}
-.video-cover-icon{width:clamp(2.65rem,7vw,4.15rem);height:clamp(2.65rem,7vw,4.15rem);display:grid;place-items:center;border-radius:50%;border:1px solid #f09a69;background:#0c1322dc;box-shadow:0 .25rem 1rem #0006;transform:translateY(-12%)}
+.video-cover-icon{width:clamp(2.65rem,7vw,4.15rem);height:clamp(2.65rem,7vw,4.15rem);display:grid;place-items:center;border-radius:50%;border:1px solid #f09a69;background:#0c1322dc;box-shadow:0 .25rem 1rem #0006;transform:translateY(-65%)}
 .video-cover-icon svg{margin-left:.14rem;width:52%;height:52%}
 .video-cover:hover .video-cover-icon{background:#f09a69;color:#0c1322}
-.video-cover-title{position:absolute;left:5%;right:5%;bottom:6%;font:400 clamp(2rem,9cqi,5rem)/1 var(--display);color:var(--white);letter-spacing:.035em;text-transform:uppercase;white-space:nowrap;text-shadow:0 2px 12px #0009}
-.video-cover-title span{color:var(--peach)}
+.video-cover-title{position:absolute;left:4%;right:4%;bottom:6%;font:400 clamp(1.65rem,8.3cqi,4.6rem)/.95 var(--display);color:var(--white);letter-spacing:.025em;text-transform:uppercase;text-shadow:0 2px 12px #0009}
+.video-cover-title span{display:block;color:var(--peach);margin-top:.06em;font-size:.83em;letter-spacing:.04em}
