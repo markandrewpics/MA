@@ -75,10 +75,15 @@ body.american-beauty .consultation .booking-cta-wrap{font-family:Jost,system-ui,
 #booking-calendar{scroll-margin-top:1rem}
 
 .film--video{aspect-ratio:auto;display:block;overflow:hidden;background:#0b111f;container-type:inline-size}.film--video::after{content:none}.film--video video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#0b111f}
-.watch-first{position:relative;z-index:1;display:block;width:max-content;max-width:calc(100% - 4.6rem);margin:0 0 1rem;padding:.15rem 0;min-height:44px;color:var(--peach);font:600 clamp(1.25rem,3.5vw,1.8rem)/1.35 Jost,system-ui,sans-serif;text-align:left;text-decoration:none}
-.watch-first:hover{color:var(--white)}
-.watch-first-arrow{position:absolute;left:calc(100% + .45rem);top:.15rem;width:4rem;height:4.1rem;pointer-events:none}
-@media(min-width:601px){.watch-first-arrow{width:4.6rem;height:4.7rem}}
+.watch-first{position:relative;z-index:1;display:block;width:max-content;max-width:calc(100% - 6rem);margin:2.5rem 0 1.35rem .2rem;padding:0;min-height:44px;color:#ef3038;font:400 clamp(2.65rem,6vw,4.5rem)/1 var(--display);letter-spacing:.015em;text-align:left;text-decoration:none;text-transform:uppercase}
+.watch-first-label{display:block;transform:rotate(-6deg);transform-origin:left center;-webkit-text-stroke:4px #fff;paint-order:stroke fill;filter:drop-shadow(2px 4px 0 #030710b3)}
+.watch-first:hover{color:#ff4850}
+.watch-first-arrow{position:absolute;left:calc(100% + .65rem);top:.2rem;width:5.5rem;height:calc(1em + 2.7rem);overflow:visible;pointer-events:none;filter:drop-shadow(2px 3px 0 #030710b3)}
+@media(max-width:600px){
+ .watch-first{max-width:calc(100% - 4rem);margin-top:2.15rem;font-size:clamp(2.4rem,10.8vw,3.2rem)}
+ .watch-first-label{-webkit-text-stroke:3px #fff}
+ .watch-first-arrow{left:calc(100% + .4rem);width:3.5rem}
+}
 .video-cover[hidden]{display:none}
 .video-cover{position:absolute;inset:0;display:grid;place-items:center;width:100%;border:0;color:var(--peach);background:linear-gradient(180deg,transparent 32%,rgba(12,19,34,.08) 45%,rgba(12,19,34,.9) 88%,#0c1322);cursor:pointer;text-align:center}
 .video-cover:focus-visible{outline:3px solid var(--peach);outline-offset:-5px}
