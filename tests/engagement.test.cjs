@@ -42,11 +42,13 @@ test('tracker stays on the three authorized production pages and respects privac
   }
 });
 
-test('verification visits are labeled, installation is idempotent, and consent is never invented', () => {
+test('verification visits are labeled and startup preserves the project and visitor consent state', () => {
   const v = visit({ search: '?mab_tracking_test=1' });
   v.run();
   assert.equal(v.scripts.length, 1);
-  assert.deepEqual(JSON.parse(JSON.stringify(v.calls[0])), ['consentv2', { analytics_Storage: 'denied', ad_Storage: 'denied' }]);
+  assert.ok(!v.calls.some(c => c[0] === 'consent' || c[0] === 'consentv2'));
+  assert.equal(v.events().filter(event => event === 'landing_page_view').length, 1);
+  assert.ok(v.calls.some(c => c[0] === 'set' && c[1] === 'tracking_version' && c[2] === '2026-12-08'));
   assert.ok(v.calls.some(c => c[0] === 'set' && c[1] === 'traffic_type' && c[2] === 'verification'));
 });
 

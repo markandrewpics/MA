@@ -14,11 +14,12 @@
   const send = (...args) => {
     try { window.clarity(...args); } catch (_) { /* Analytics must never block booking. */ }
   };
-  // A single-page visit can be measured without cross-visit cookies or ad storage.
-  // Do not fabricate a visitor's consent or enable Microsoft Ads data sharing.
-  send('consentv2', { analytics_Storage: 'denied', ad_Storage: 'denied' });
+  // Use the project's cookie setting and Clarity's regional consent handling.
+  // Do not force a consent change on every load: denying after startup restarts
+  // the session. Only an actual visitor choice should update consent via a CMP.
+  // Never manufacture a consent grant or override the privacy signals above.
   send('set', 'campaign_page', campaign);
-  send('set', 'tracking_version', '2026-12-04');
+  send('set', 'tracking_version', '2026-12-08');
   send('set', 'traffic_type', new URLSearchParams(window.location.search).get('mab_tracking_test') === '1' ? 'verification' : 'visitor');
 
   const sent = new Set();
