@@ -2,18 +2,19 @@ const test = require('node:test'), assert = require('node:assert/strict'), { Rea
 const { createHandler, config, makeSession, checkSession } = require('../lib/post-kit/core.cjs');
 const { parseGrok } = require('../post-kit/grok.js');
 const env = { POST_KIT_PASSCODE: 'unit-test-passcode', PHOTO_ADMIN_SECRET: 's'.repeat(40) };
+const KEY = 'ab'.repeat(32), KEYHASH = require('node:crypto').createHash('sha256').update(KEY).digest('hex');
 function setup(e = env) {
   const store = new Map();
   const blob = { async get(p, o) { assert.equal(o.access, 'private'); return store.has(p) ? { statusCode: 200, stream: new Blob([store.get(p)]).stream() } : null; },
     async put(p, d, o) { assert.equal(o.access, 'private'); store.set(p, Buffer.from(d)); }, async del(l) { l.forEach(p => store.delete(p)); } };
-  const h = createHandler({ blob: async () => blob, env: e, delay: 0 });
+  const h = createHandler({ blob: async () => blob, env: e, delay: 0, uploadHash: KEYHASH });
   const call = async (method, query, body, headers = {}) => {
     const raw = body === undefined ? [] : [Buffer.isBuffer(body) ? body : Buffer.from(JSON.stringify(body))];
     const req = Object.assign(Readable.from(raw), { method, url: '/api/post-kit?' + query, headers: { 'x-post-kit': '1', ...headers } });
     const res = { h: {}, headersSent: false, setHeader(k, v) { this.h[k] = v; }, end(d) { this.out = Buffer.from(d || ''); this.headersSent = true; } };
     await h(req, res); return { status: res.statusCode, h: res.h, raw: res.out, get json() { return JSON.parse(res.out); } };
   };
-  return { store, call, auth: { cookie: 'postkit=' + makeSession(config(env)) } };
+  return { store, call, robot: { authorization: 'Bearer ' + KEY }, auth: { cookie: 'postkit=' + makeSession(config(env)) } };
 }
 const post = id => ({ id, mime: 'image/jpeg', parts: 1, title: 'T', type: 'Image as a reel', caption: 'C' });
 test('nothing is readable or writable without a session', async () => {
@@ -62,4 +63,30 @@ test('reads both Grok layouts', () => {
   assert.equal(a.posts.length, 1); assert.equal(a.posts[0].post.id, '2026-12-09-type2-210'); assert.equal(a.posts[0].photo, '210.jpg'); assert.equal(a.posts[0].post.caption, 'Hello there.\n\n#a #b'); assert.equal(a.problems.length, 1);
   const b = parseGrok('G/d/content.md', '# M · Post type 2 · Image reel · 2026-12-09\n\n## Post 1\n**Reel:** [reel1.mp4](reel1.mp4)\n**Photo:** ![](reel1-photo.jpg)\n**Source:** 6X0A0029.jpg (https://x)\n**Sound:** Mark adds in app\n```text\nHi\n```\n**Why:** x').posts[0];
   assert.deepEqual([b.post.id, b.video, b.photo, b.dir, b.post.sound], ['2026-12-09-type2-6x0a0029', 'reel1.mp4', 'reel1-photo.jpg', 'G/d', undefined]);
+});
+test('the nightly key can only list ids and add new posts', async () => {
+  const { store, call, auth, robot } = setup();
+  assert.equal((await call('PUT', 'file=one.0', Buffer.from('1'), robot)).status, 200);
+  assert.equal((await call('POST', 'action=add', { posts: [post('one')] }, robot)).status, 200);
+  assert.deepEqual((await call('GET', 'action=known', undefined, robot)).json, { known: { one: 'ready' } });
+  for (const [m, q] of [['GET', 'action=posts'], ['GET', 'file=one.0'], ['POST', 'action=mark'], ['POST', 'action=remove'], ['POST', 'action=logout']])
+    assert.equal((await call(m, q, { id: 'one', done: true }, robot)).status, 401, m + q);
+  assert.equal((await call('PUT', 'file=one.0', Buffer.from('evil'), robot)).status, 409);
+  assert.equal((await call('POST', 'action=add', { posts: [post('two'), post('one')] }, robot)).status, 409);
+  await call('POST', 'action=mark', { id: 'one', done: true }, auth);
+  assert.equal((await call('POST', 'action=add', { posts: [post('two')] }, robot)).status, 200);
+  assert.ok(store.has('post-kit/files/one.0'));
+  await call('POST', 'action=remove', { id: 'two' }, auth);
+  assert.equal((await call('POST', 'action=add', { posts: [post('two')] }, robot)).status, 409);
+  for (const h of ['Bearer ' + 'cd'.repeat(32), 'Bearer ', 'Bearer ' + KEYHASH, KEY]) assert.equal((await call('GET', 'action=known', undefined, { authorization: h })).status, 401);
+});
+test('scheduled posts clear out after a few days, only when Mark marks something', async () => {
+  const { store, call, auth } = setup();
+  for (const id of ['one', 'two']) await call('PUT', `file=${id}.0`, Buffer.from(id), auth);
+  await call('POST', 'action=add', { posts: [post('one'), post('two')] }, auth);
+  await call('POST', 'action=mark', { id: 'one', done: true }, auth); assert.ok(store.has('post-kit/files/one.0'));
+  store.set('post-kit/done.json', Buffer.from(JSON.stringify({ one: Date.now() - 4 * 864e5 })));
+  await call('POST', 'action=mark', { id: 'two', done: true }, auth);
+  assert.ok(!store.has('post-kit/files/one.0') && store.has('post-kit/files/two.0'));
+  assert.equal((await call('GET', 'action=known', undefined, auth)).json.known.one, 'done');
 });
