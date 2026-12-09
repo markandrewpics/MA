@@ -488,6 +488,15 @@
       ]
     },
     {
+      "source": "/post-kit(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noimageindex"
+        }
+      ]
+    },
+    {
       "source": "/campus/gallery/(.*)",
       "headers": [
         {
