@@ -13,9 +13,18 @@
   const jump = document.getElementById('campaign-next-step');
   if (!root || !form || !email || !firstName || !calendar?.dataset.src) return;
   let busy = false;
+  // Keep the same receipt key for a retry after a lost response. No answers or
+  // identifiers are placed in URLs, analytics, or browser storage.
+  let captureId = null;
+  let submittedDetails = '';
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || !form.reportValidity()) return;
+    const details = JSON.stringify([firstName.value.trim(), email.value.trim().toLowerCase()]);
+    if (details !== submittedDetails) {
+      captureId = window.crypto?.randomUUID?.() || undefined;
+      submittedDetails = details;
+    }
     busy = true; next.disabled = true; next.textContent = 'Saving…';
     status.textContent = 'Saving your details…'; status.dataset.state = 'saving';
     const controller = new AbortController();
@@ -23,7 +32,7 @@
     try {
       const response = await fetch('/api/consultation-funnel', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', signal: controller.signal,
-        body: JSON.stringify({ step: 'details', campaign: root.dataset.campaign, firstName: firstName.value, email: email.value, website: document.getElementById('consultation-website')?.value || '' }),
+        body: JSON.stringify({ step: 'details', campaign: root.dataset.campaign, firstName: firstName.value, email: email.value, captureId, verification: new URLSearchParams(window.location.search).has('mab_tracking_test'), website: document.getElementById('consultation-website')?.value || '' }),
       });
       const result = await response.json();
       if (!response.ok || result.ok !== true) throw new Error(result.error || 'We couldn’t confirm your details were saved.');

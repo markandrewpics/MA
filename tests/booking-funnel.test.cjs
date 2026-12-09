@@ -38,7 +38,7 @@ function render(fetcher, slug = 'american-beauty') {
   runInNewContext(script, {
     document:{ getElementById:id=>nodes[id] }, window:{ location:{ search:'?consultation=1', hash:'#booking-calendar' } },
     fetch:async(url,options)=>{calls.push({url,body:JSON.parse(options.body)});return fetcher(calls.length);},
-    AbortController, setTimeout:()=>1, clearTimeout:()=>{},
+    AbortController, URLSearchParams, setTimeout:()=>1, clearTimeout:()=>{},
   });
   return { nodes, calls, submit:()=>nodes['consultation-details'].submit({preventDefault(){}}) };
 }
@@ -53,7 +53,7 @@ test('Next submits both fields once and waits for confirmed persistence before o
   release(reply({ok:true,saved:'details',calendar:campaigns['american-beauty']})); await pending;
   assert.equal(f.nodes['consultation-details'].hidden,true); assert.equal(f.nodes['consultation-step'].hidden,false);
   assert.match(f.nodes['funnel-progress'].textContent,/Step 2 of 2/);
-  assert.deepEqual(f.calls[0].body,{step:'details',campaign:'american-beauty',firstName:'Test',email:'person@example.test',website:''});
+  assert.deepEqual(f.calls[0].body,{step:'details',campaign:'american-beauty',firstName:'Test',email:'person@example.test',verification:false,website:''});
 });
 test('failed saves retain both answers; a successful retry opens only the matching calendar', async () => {
   for(const slug of Object.keys(campaigns)) {

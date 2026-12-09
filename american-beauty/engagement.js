@@ -19,8 +19,8 @@
   // the session. Only an actual visitor choice should update consent via a CMP.
   // Never manufacture a consent grant or override the privacy signals above.
   send('set', 'campaign_page', campaign);
-  send('set', 'tracking_version', '2026-12-08');
-  send('set', 'traffic_type', new URLSearchParams(window.location.search).get('mab_tracking_test') === '1' ? 'verification' : 'visitor');
+  send('set', 'tracking_version', '2026-12-09');
+  send('set', 'traffic_type', new URLSearchParams(window.location.search).has('mab_tracking_test') ? 'verification' : 'visitor');
 
   const sent = new Set();
   const once = event => {
@@ -29,6 +29,11 @@
     send('event', event);
   };
   once('landing_page_view');
+  // A restored page does not execute deferred scripts again. Clarity can start
+  // a fresh recording when it returns from the browser's back/forward cache.
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) send('event', 'landing_page_view');
+  });
   const tag = document.createElement('script');
   tag.async = true;
   tag.src = 'https://www.clarity.ms/tag/znrh63cw7y';
@@ -36,6 +41,24 @@
 
   const video = document.getElementById('studio-video');
   if (video) {
+    let pending = null;
+    const clearPending = () => { clearTimeout(pending); pending = null; };
+    const attempt = () => {
+      clearPending();
+      send('event', 'video_play_requested');
+      pending = setTimeout(() => {
+        pending = null;
+        // A slow or suspended attempt is not a proven playback failure.
+        if (video.paused || video.readyState < 3) send('event', 'video_start_delayed');
+      }, 10000);
+    };
+    for (const id of ['studio-video-play', 'studio-video-callout']) {
+      document.getElementById(id)?.addEventListener('click', () => send('event', 'video_play_clicked'));
+    }
+    video.addEventListener('play', attempt);
+    video.addEventListener('mab:video-play-failed', () => {
+      clearPending(); send('event', 'video_play_failed');
+    });
     const progress = () => {
       if (!Number.isFinite(video.duration) || video.duration <= 0) return;
       // TimeRanges contains the unique portions actually played. Seeking forward
@@ -51,11 +74,13 @@
       // Allow the small rounding difference at the natural end of media.
       if (video.ended && percent >= 99) once('video_completed');
     };
-    video.addEventListener('playing', () => once('video_started'));
+    // Report every actual start/resume. Clarity's dashboard deduplicates by
+    // session; a page-lifetime once flag loses starts after session restarts.
+    video.addEventListener('playing', () => { clearPending(); send('event', 'video_started'); });
     video.addEventListener('timeupdate', progress);
-    video.addEventListener('pause', progress);
+    video.addEventListener('pause', () => { clearPending(); progress(); });
     video.addEventListener('ended', progress);
-    video.addEventListener('error', () => once('video_error'));
+    video.addEventListener('error', () => { clearPending(); send('event', 'video_error'); });
   }
 
   const form = document.getElementById('consultation-details');

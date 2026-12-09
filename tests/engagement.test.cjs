@@ -5,8 +5,9 @@ const { runInNewContext } = require('node:vm');
 const source = readFileSync('american-beauty/engagement.js', 'utf8');
 
 function visit({ hostname = 'www.markandrewboudoir.com', pathname = '/birthday-boudoir/', search = '', privacy = {}, clarity } = {}) {
-  const calls = [], scripts = [], observers = [];
-  const nodes = Object.fromEntries(['studio-video', 'consultation-details', 'campaign-next-step', 'save-status', 'consultation-step', 'mab-consultation-calendar'].map(id => [id, {
+  const calls = [], scripts = [], observers = [], windowListeners = {}, timers = new Map();
+  let timerId = 0;
+  const nodes = Object.fromEntries(['studio-video', 'studio-video-play', 'studio-video-callout', 'consultation-details', 'campaign-next-step', 'save-status', 'consultation-step', 'mab-consultation-calendar'].map(id => [id, {
     listeners: {}, dataset: {}, hidden: true,
     addEventListener(event, fn) { (this.listeners[event] ||= []).push(fn); },
     fire(event) { for (const fn of this.listeners[event] || []) fn({}); },
@@ -15,14 +16,14 @@ function visit({ hostname = 'www.markandrewboudoir.com', pathname = '/birthday-b
   nodes['studio-video'].duration = 100;
   let ranges = [];
   Object.defineProperty(nodes['studio-video'], 'played', { get: () => ({ length: ranges.length, start: i => ranges[i][0], end: i => ranges[i][1] }) });
-  const window = { location: { hostname, pathname, search }, clarity: clarity || ((...args) => calls.push(args)) };
-  const context = { window, navigator: privacy, URLSearchParams,
+  const window = { addEventListener(event, fn) { windowListeners[event] = fn; }, location: { hostname, pathname, search }, clarity: clarity || ((...args) => calls.push(args)) };
+  const context = { window, navigator: privacy, URLSearchParams, setTimeout: fn => { timers.set(++timerId, fn); return timerId; }, clearTimeout: id => timers.delete(id),
     document: { getElementById: id => nodes[id], createElement: () => ({}), head: { appendChild: node => scripts.push(node) } },
     MutationObserver: class { constructor(fn) { this.fn = fn; } observe(node) { observers.push({ node, fn: this.fn }); } },
   };
   const run = () => runInNewContext(source, context);
   run();
-  return { calls, scripts, nodes, run, watch: value => { ranges = value; },
+  return { calls, scripts, nodes, run, windowListeners, timers, watch: value => { ranges = value; },
     mutate: id => observers.filter(o => o.node === nodes[id]).forEach(o => o.fn()),
     events: () => calls.filter(c => c[0] === 'event').map(c => c[1]),
   };
@@ -48,7 +49,7 @@ test('verification visits are labeled and startup preserves the project and visi
   assert.equal(v.scripts.length, 1);
   assert.ok(!v.calls.some(c => c[0] === 'consent' || c[0] === 'consentv2'));
   assert.equal(v.events().filter(event => event === 'landing_page_view').length, 1);
-  assert.ok(v.calls.some(c => c[0] === 'set' && c[1] === 'tracking_version' && c[2] === '2026-12-08'));
+  assert.ok(v.calls.some(c => c[0] === 'set' && c[1] === 'tracking_version' && c[2] === '2026-12-09'));
   assert.ok(v.calls.some(c => c[0] === 'set' && c[1] === 'traffic_type' && c[2] === 'verification'));
 });
 
@@ -57,7 +58,7 @@ test('video milestones count played ranges, not seeking or repeated plays', () =
   video.fire('playing'); video.fire('playing');
   video.currentTime = 100; video.ended = true;
   v.watch([[0, 8], [99, 100]]); video.fire('ended');
-  assert.deepEqual(v.events(), ['landing_page_view', 'video_started']);
+  assert.deepEqual(v.events(), ['landing_page_view', 'video_started', 'video_started']);
   video.ended = false;
   v.watch([[0, 26]]); video.fire('timeupdate'); video.fire('timeupdate');
   assert.equal(v.events().filter(x => x === 'video_watched_25').length, 1);
@@ -92,4 +93,31 @@ test('a broken analytics provider cannot throw into form or video handling', () 
   assert.doesNotThrow(() => v.nodes['consultation-details'].fire('submit'));
   assert.doesNotThrow(() => { v.nodes['save-status'].dataset.state = 'saved'; v.mutate('save-status'); });
   assert.doesNotThrow(() => v.nodes['studio-video'].fire('playing'));
+});
+
+
+test('play clicks, requested playback, delayed starts and rejected play are distinct from actual playback', () => {
+  const v = visit(), video = v.nodes['studio-video'];
+  v.nodes['studio-video-play'].fire('click');
+  video.fire('play'); video.paused = false; video.readyState = 1;
+  for (const [id, fn] of [...v.timers]) { v.timers.delete(id); fn(); }
+  assert.ok(v.events().includes('video_play_clicked'));
+  assert.ok(v.events().includes('video_play_requested'));
+  assert.ok(v.events().includes('video_start_delayed'));
+  assert.ok(!v.events().includes('video_started'));
+  video.fire('mab:video-play-failed');
+  assert.ok(v.events().includes('video_play_failed'));
+  video.fire('play'); video.fire('playing');
+  assert.ok(v.events().includes('video_started'));
+  assert.equal(v.timers.size,0);
+});
+
+test('restored pages can re-announce their view without changing consent or claiming video played', () => {
+  const v = visit({search:'?mab_tracking_test=phone-check'});
+  v.windowListeners.pageshow({persisted:false});
+  assert.equal(v.events().filter(e=>e==='landing_page_view').length,1);
+  v.windowListeners.pageshow({persisted:true});
+  assert.equal(v.events().filter(e=>e==='landing_page_view').length,2);
+  assert.ok(!v.events().includes('video_started'));
+  assert.ok(v.calls.some(c=>c[0]==='set' && c[1]==='traffic_type' && c[2]==='verification'));
 });

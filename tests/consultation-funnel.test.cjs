@@ -7,16 +7,19 @@ const address = 'person@example.test', slug = 'american-beauty';
 const time = Date.parse('2026-11-30T21:00:00Z');
 function fixture(initial = {}) {
   const record = { id: 'TestContact12345', locationId: c.location, email: address, tags: [], ...initial };
-  const calls = [];
+  const calls = [], notes = [];
   async function api(path, method = 'GET', body) {
     calls.push({ path, method, body });
+    if (path === '/contacts/' + record.id + '/notes' && method === 'POST') { const note = {id: 'Note' + notes.length, ...body}; notes.push(note); return {note}; }
+    if (path === '/contacts/' + record.id + '/notes') return {notes};
+    if (path.includes('/notes/')) return {note: notes.find(n => n.id === path.split('/').pop())};
     if (path === '/contacts/upsert') { Object.assign(record, { email: body.email, source: body.source, ...(Object.hasOwn(body, 'firstName') ? { firstName: body.firstName } : {}) }); return { contact: { id: record.id } }; }
     if (path.endsWith('/tags')) { record.tags = [...new Set([...record.tags, ...body.tags])]; return { tags: record.tags }; }
     if (path === '/contacts/' + record.id && method === 'PUT') { Object.assign(record, body); return { contact: structuredClone(record) }; }
     if (path === '/contacts/' + record.id) return { contact: structuredClone(record) };
     throw Error('Unexpected request');
   }
-  return { record, calls, api, service: core.createService(c, api, () => time) };
+  return { record, calls, notes, api, service: core.createService(c, api, () => time) };
 }
 test('email alone persists campaign and enrollment before a name is provided, across all campaigns', async () => {
   for (const campaign of Object.keys(core.CAMPAIGNS)) {
@@ -103,8 +106,8 @@ test('combined details save name and email before enrollment and return the corr
   for (const campaign of Object.keys(core.CAMPAIGNS)) {
     const f = fixture({ lastName: 'Existing', phone: '+12025550199', tags: ['existing-tag'] });
     const result = await f.service.saveDetails({ campaign, firstName: '  Élodie  ', email: ' Person@Example.Test ' });
-    assert.deepEqual(result, { ok: true, saved: 'details', calendar: core.CAMPAIGNS[campaign].calendar });
-    assert.deepEqual(f.calls.slice(0, 3).map(x => x.method), ['POST', 'GET', 'POST']);
+    assert.equal(result.saved, 'details'); assert.equal(result.calendar, core.CAMPAIGNS[campaign].calendar); assert.equal(result.capture.capturedAt, new Date(time).toISOString());
+    assert.deepEqual(f.calls.slice(0, 3).map(x => x.method), ['POST', 'GET', 'GET']);
     assert.equal(f.calls[0].body.firstName, 'Élodie');
     assert.equal(f.calls[0].body.email, address);
     assert.equal(f.record.source, core.CAMPAIGNS[campaign].source);
@@ -141,4 +144,36 @@ test('HTTP combined request returns success only after persisted details are ver
   const r = response();
   await handler({ method: 'POST', headers: { origin: 'https://www.markandrewboudoir.com', 'content-type': 'application/json' }, body: { step: 'details', campaign: slug, firstName: 'Test', email: address } }, r);
   assert.equal(r.statusCode, 200); assert.equal(r.body.saved, 'details'); assert.equal(f.record.firstName, 'Test');
+});
+
+test('capture receipts survive response retries and timestamp repeat submissions separately', async () => {
+  const f = fixture({tags:[core.CAPTURED]});
+  const input = { campaign: slug, firstName: 'Test', email: address, captureId: '11111111-1111-4111-8111-111111111111', verification: true };
+  const first = await f.service.saveDetails(input);
+  const again = await f.service.saveDetails(input);
+  assert.deepEqual(again.capture, first.capture);
+  assert.equal(f.notes.length, 1);
+  const receipt = JSON.parse(f.notes[0].body.slice('MAB_CAPTURE_V1 '.length));
+  assert.equal(receipt.verification, true);
+  assert.equal(receipt.capturedAt, new Date(time).toISOString());
+  assert.doesNotMatch(f.notes[0].body, /person@|TestContact|firstName|email/);
+  const later = core.createService(c, f.api, () => time + 3600000);
+  const second = await later.saveDetails({...input, captureId:'22222222-2222-4222-8222-222222222222'});
+  assert.notEqual(second.capture.id, first.capture.id);
+  assert.equal(second.capture.capturedAt, new Date(time + 3600000).toISOString());
+  assert.equal(f.notes.length, 2);
+});
+
+test('unverified receipt cannot return a successful save; retry recovers a stored receipt', async () => {
+  const f = fixture({tags:[core.CAPTURED]});
+  const input = {campaign:slug, firstName:'Test', email:address, captureId:'33333333-3333-4333-8333-333333333333'};
+  const broken = core.createService(c, async (path, method, body) => {
+    const r = await f.api(path, method, body);
+    if (path.includes('/notes/')) throw Error('Lost readback');
+    return r;
+  }, () => time);
+  await assert.rejects(() => broken.saveDetails(input));
+  assert.equal(f.record.firstName,'Test');
+  assert.equal((await f.service.saveDetails(input)).saved,'details');
+  assert.equal(f.notes.length,1);
 });

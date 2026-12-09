@@ -12,7 +12,10 @@
       video.controls = true;
       video.focus({preventScroll: true});
       if (cover) cover.hidden = true;
-      video.play().catch(() => {}); // Keep native controls available if playback fails.
+      video.play().catch(() => {
+        video.dispatchEvent(new Event('mab:video-play-failed'));
+        if (cover && video.paused) cover.hidden = false;
+      }); // Native controls and the cover remain available for retry.
     };
     if (cover) cover.addEventListener('click', playVideo);
     if (callout) callout.addEventListener('click', playVideo);
