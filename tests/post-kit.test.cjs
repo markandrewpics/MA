@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert/strict'), { Readable } = require('node:stream');
-const { createHandler, config, makeSession, checkSession } = require('../lib/post-kit/core.cjs');
+const { createHandler, config, makeSession, checkSession, trimTags } = require('../lib/post-kit/core.cjs');
 const { parseGrok } = require('../post-kit/grok.js');
 const env = { POST_KIT_PASSCODE: 'unit-test-passcode', PHOTO_ADMIN_SECRET: 's'.repeat(40) };
 const KEY = 'ab'.repeat(32), KEYHASH = require('node:crypto').createHash('sha256').update(KEY).digest('hex');
@@ -89,4 +89,13 @@ test('scheduled posts clear out after a few days, only when Mark marks something
   await call('POST', 'action=mark', { id: 'two', done: true }, auth);
   assert.ok(!store.has('post-kit/files/one.0') && store.has('post-kit/files/two.0'));
   assert.equal((await call('GET', 'action=known', undefined, auth)).json.known.one, 'done');
+});
+test('captions are shown with at most 5 hashtags', async () => {
+  assert.equal(trimTags('Hi.\nLine two\n\n#a #b #c #d #e #f #g'), 'Hi.\nLine two\n\n#a #b #c #d #e');
+  assert.equal(trimTags('Hi\n\n#a\n#b\n#c\n#d\n#e\n#f'), 'Hi\n\n#a\n#b\n#c\n#d\n#e');
+  assert.equal(trimTags('Love #one day\n\n#a #b #c #d #e'), 'Love #one day\n\n#a #b #c #d');
+  for (const same of ['Hi\n\n#a #b #c #d #e', 'No tags', 'Two\n\n#a #b', '#a #b #c #d #e #f are in a sentence']) assert.equal(trimTags(same), same);
+  const { call, auth } = setup();
+  await call('POST', 'action=add', { posts: [{ ...post('one'), caption: 'Hi\n\n#a #b #c #d #e #f' }] }, auth);
+  assert.equal((await call('GET', 'action=posts', undefined, auth)).json.posts[0].caption, 'Hi\n\n#a #b #c #d #e');
 });

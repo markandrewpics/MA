@@ -244,7 +244,7 @@ async function drawPicks(){
     d.append(el('b','',x.post.title),el('p','',x.post.type+(x.videoFile?', video':', photo')));
     if(x.known)d.append(el('p','',{done:'Already scheduled',removed:'You removed this one before',here:'Already in Post Kit'}[x.known]));
     if(!ok)d.append(el('p','warn','Picture not found: '+(x.photo||x.video)));
-    if(x.tags!==5)d.append(el('p','warn',x.tags+' hashtags. Your rule is 5.'));
+    if(x.tags!==5)d.append(el('p','warn',x.tags>5?x.tags+' hashtags, trimmed to 5.':'Only '+x.tags+' hashtags. Your rule is 5.'));
     r.append(c,img,d);rows.push(r);
   }
   $('picks').replaceChildren(...rows,...problems.map(t=>el('p','err',t)));
