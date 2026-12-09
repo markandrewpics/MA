@@ -33,8 +33,8 @@ h2{font-size:23px}
 #preview img,#preview video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;display:block;background:var(--card)}
 .top p{margin:6px 0 0;color:var(--soft)}
 .step{border-top:1px solid var(--line);padding:14px 0}
-button.big,a.big{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:8px 14px;border-radius:13px;border:1.5px solid var(--gold);background:var(--gold);color:#241608;font-family:inherit;font-weight:600;font-size:17px;line-height:1.2;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-button.big:active,a.big:active{opacity:.75}
+button.big,a.big,label.big{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:8px 14px;border-radius:13px;border:1.5px solid var(--gold);background:var(--gold);color:#241608;font-family:inherit;font-weight:600;font-size:17px;line-height:1.2;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.big:active,a.big:active,label.big:active{opacity:.75}
 button.big:disabled{opacity:.5}
 .used{background:transparent!important;border-color:var(--ok)!important;color:var(--ok)!important}
 .finish{background:transparent!important;color:var(--gold)!important}
@@ -46,34 +46,87 @@ button.big:disabled{opacity:.5}
 .msg{padding:40px 0;color:var(--soft)}
 #note{color:var(--soft);font-size:14px;margin:10px 2px 0}
 :focus-visible{outline:3px solid #8fb0ff;outline-offset:2px}
+.field{width:100%;min-height:54px;border:1.5px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font-family:inherit;font-size:17px;padding:0 14px;margin:8px 0 12px}
+#signin{max-width:380px;margin:12vh auto 0}
+#signin label{display:block;margin-top:22px;color:var(--soft)}
+.err{color:#ffb4a8;min-height:1.5em;margin:10px 2px}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;border-top:1px solid var(--line);margin-top:22px;padding-top:8px}
+.pick{display:grid;grid-template-columns:26px 64px 1fr;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.pick input{width:24px;height:24px;accent-color:var(--gold)}
+.pick img{width:64px;height:96px;object-fit:cover;border-radius:8px;background:var(--card);display:block}
+.pick p{margin:3px 0 0;color:var(--soft);font-size:15px}
+.pick .warn{color:var(--gold)}
+#add h2{margin:8px 0 10px}
+#add>p{color:var(--soft)}
+#add .big{margin-top:12px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+input[type=file]:focus-visible+label{outline:3px solid #8fb0ff;outline-offset:2px}
 </style>
 </head>
 <body>
 <main>
-  <header><h1>Ready to post</h1><span id="left" aria-live="polite"></span></header>
-  <nav id="queue" aria-label="Posts"></nav>
-  <section id="post"><p class="msg">Loading your posts…</p></section>
+  <section id="signin" hidden><h1>Post Kit</h1>
+    <form id="loginform"><input type="text" name="username" value="post-kit" autocomplete="username" hidden>
+    <label for="passcode">Passcode</label><input class="field" id="passcode" type="password" autocomplete="current-password" required>
+    <button class="big" id="loginbtn">Open Post Kit</button><p class="err" id="loginerr" role="alert"></p></form></section>
+  <p class="msg" id="loading">Loading your posts…</p>
+  <section id="kit" hidden>
+    <header><h1>Ready to post</h1><span id="left" aria-live="polite"></span></header>
+    <nav id="queue" aria-label="Posts"></nav>
+    <section id="post"></section>
+    <footer><button class="link" id="addbtn">Add posts</button><button class="link" id="logout">Sign out</button></footer>
+  </section>
+  <section id="add" hidden><button class="link" id="back">Back to posts</button><h2>Add posts from Grok</h2>
+    <p id="addhelp">On your Mac, choose the whole “Content from Grok” folder. Nothing is added until you approve it below. Your browser may say “upload”, but it only reads the folder at this point.</p>
+    <input type="file" id="folder" webkitdirectory multiple><label class="big" id="folderlabel" for="folder" style="display:flex">Choose Grok’s folder</label>
+    <div id="missing" hidden><p id="missingtext"></p><input type="file" id="pictures" webkitdirectory multiple><label class="big finish" for="pictures" style="display:flex">Find the pictures</label></div>
+    <div id="picks"></div><p class="err" id="adderr" role="alert"></p>
+    <button class="big" id="upload" hidden></button></section>
 </main>
+<script src="/post-kit/grok.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
-const isVideo=f=>/\.(mp4|mov|m4v)$/i.test(f);
-// Progress is kept on this phone only.
-let state={done:{},used:{},open:null};
-try{state=Object.assign(state,JSON.parse(localStorage.getItem('postkit')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('postkit',JSON.stringify(state))}catch(e){}};
-let posts=[];
-let loadId=0;
+const API='/api/post-kit?',PART=4000000;
+const isVideo=p=>p.mime.startsWith('video/');
+// Which buttons were used is remembered on this device; scheduled posts are remembered everywhere.
+let mem={used:{},open:null};
+try{const m=JSON.parse(localStorage.getItem('postkit')||'{}');mem={used:m.used||{},open:m.open||null}}catch(e){}
+const save=()=>{try{localStorage.setItem('postkit',JSON.stringify(mem))}catch(e){}};
+let posts=[],state={},loadId=0,previewUrl='';
+const done=id=>state[id]==='done';
 
-function media(file,controls){
-  if(!isVideo(file)){const i=el('img');i.src=file;i.alt='';return i}
-  const v=el('video');v.src=file+(controls?'':'#t=0.1');v.muted=!controls;v.playsInline=true;v.preload='metadata';v.controls=!!controls;return v;
+async function api(query,opt={}){
+  const r=await fetch(API+query,{...opt,headers:{'X-Post-Kit':'1',...(opt.headers||{})},credentials:'same-origin',cache:'no-store'});
+  if(r.status===401&&!query.startsWith('action=login')){view('signin');throw Error('signin')}
+  if(!r.ok){const e=Error((await r.json().catch(()=>({}))).error||'failed');throw e}
+  return r;
 }
-function markUsed(post,step,btn,label){
-  (state.used[post.id]=state.used[post.id]||{})[step]=true;save();
-  btn.classList.add('used');btn.textContent=label;
+const send=(action,data)=>api('action='+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data||{})}).then(r=>r.json());
+function view(name){for(const v of ['signin','kit','add','loading'])$(v).hidden=v!==name;if(name==='signin'){loadId++;$('post').replaceChildren();$('queue').replaceChildren();posts=[]}window.scrollTo(0,0)}
+async function start(){
+  try{
+    const d=await api('action=posts').then(r=>r.json());posts=d.posts;state=d.state;view('kit');
+    const first=posts.find(p=>p.id===mem.open&&!done(p.id))||posts.find(p=>!done(p.id));
+    first?show(first.id):finished();
+  }catch(e){if(e.message==='signin')return;view('loading');$('loading').textContent=e.message==='setup'?'Post Kit isn’t set up yet. Its passcode needs to be added in Vercel.':'Your posts didn’t load. Check your signal and refresh the page.'}
 }
+$('loginform').onsubmit=async e=>{
+  e.preventDefault();$('loginbtn').disabled=true;$('loginerr').textContent='';
+  try{await send('login',{passcode:$('passcode').value});$('passcode').value='';await start()}
+  catch(x){$('loginerr').textContent=x.message==='passcode'?'That passcode isn’t right.':'Couldn’t sign in. Check your signal and try again.'}
+  $('loginbtn').disabled=false;
+};
+$('logout').onclick=async()=>{try{await send('logout')}catch(e){}view('signin')};
+
+async function getFile(post){
+  const parts=[];for(let i=0;i<post.parts;i++)parts.push(await api('file='+post.id+'.'+i).then(r=>r.blob()));
+  const ext={'video/mp4':'mp4','video/quicktime':'mov','image/png':'png','image/webp':'webp'}[post.mime]||'jpg';
+  return new File(parts,post.id+'.'+ext,{type:post.mime});
+}
+function thumb(post){const i=el('img');i.alt='';i.src=API+'file='+post.id+'.thumb';return i}
+function markUsed(post,step,btn,label){(mem.used[post.id]=mem.used[post.id]||{})[step]=true;save();btn.classList.add('used');btn.textContent=label}
 async function copy(text){
   try{await navigator.clipboard.writeText(text);return true}catch(e){}
   const t=el('textarea');t.value=text;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();
@@ -81,101 +134,144 @@ async function copy(text){
   t.remove();return ok;
 }
 function copyStep(post,step,label,text){
-  const box=el('div','step'),used=state.used[post.id]?.[step];
+  const box=el('div','step'),used=mem.used[post.id]?.[step];
   const btn=el('button','big'+(used?' used':''),used?label+' copied':'Copy '+label.toLowerCase());
-  btn.onclick=async()=>{
-    if(await copy(text))markUsed(post,step,btn,label+' copied');
-    else{btn.textContent='Copy failed. Press and hold the text below.';p.classList.remove('clamp')}
-  };
   const p=el('p','copytext clamp',text);
+  btn.onclick=async()=>{if(await copy(text))markUsed(post,step,btn,label+' copied');else{btn.textContent='Copy failed. Press and hold the text below.';p.classList.remove('clamp')}};
   box.append(btn,p);
-  if(text.length>150){
-    const more=el('button','link','Show all');
-    more.onclick=()=>{more.textContent=p.classList.toggle('clamp')?'Show all':'Show less'};
-    box.append(more);
-  }
+  if(text.length>150){const more=el('button','link','Show all');more.onclick=()=>{more.textContent=p.classList.toggle('clamp')?'Show all':'Show less'};box.append(more)}
   return box;
 }
 function saveStep(post){
-  const box=el('div','step'),kind=isVideo(post.file)?'video':'photo',used=state.used[post.id]?.save;
-  const label='Save '+kind;
-  const btn=el('button','big'+(used?' used':''),'Getting '+kind+' ready…');btn.disabled=true;
-  const note=el('p');note.id='note';note.hidden=true;
+  const box=el('div','step'),kind=isVideo(post)?'video':'photo',used=()=>mem.used[post.id]?.save;
+  const btn=el('button','big'+(used()?' used':''));const note=el('p');note.id='note';note.hidden=true;
   const mine=++loadId;let file=null;
   // Fetched ahead of the tap: iOS only opens the share sheet if it is called right away.
   const load=()=>{
     btn.disabled=true;btn.textContent='Getting '+kind+' ready…';
-    fetch(post.file).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{
-      if(mine!==loadId)return;
-      const ext=post.file.split('.').pop().toLowerCase();
-      const type=b.type||(kind==='video'?'video/mp4':'image/jpeg');
-      file=new File([b],post.id+'.'+ext,{type});
-      btn.disabled=false;btn.textContent=used?'Saved. Save again':label;
+    getFile(post).then(f=>{
+      if(mine!==loadId)return;file=f;btn.disabled=false;btn.textContent=used()?'Saved. Save again':'Save '+kind;
+      if(isVideo(post)){URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(f);const v=el('video');v.src=previewUrl;v.poster=API+'file='+post.id+'.thumb';v.controls=true;v.playsInline=true;$('preview').replaceChildren(v)}
     }).catch(()=>{if(mine!==loadId)return;btn.disabled=false;btn.textContent='Couldn’t load it. Try again'});
   };
   btn.onclick=()=>{
     if(!file)return load();
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      navigator.share({files:[file]}).then(()=>markUsed(post,'save',btn,'Saved. Save again')).catch(e=>{
-        if(e&&e.name==='AbortError')return;
-        note.hidden=false;note.textContent='The save menu didn’t open. Open this page in Safari and try again.';
-      });
+      navigator.share({files:[file]}).then(()=>markUsed(post,'save',btn,'Saved. Save again')).catch(e=>{if(e&&e.name==='AbortError')return;note.hidden=false;note.textContent='The save menu didn’t open. Open this page in Safari and try again.'});
       return;
     }
-    const a=el('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-    markUsed(post,'save',btn,'Saved. Save again');
-    note.hidden=false;note.textContent='Saved to your downloads. On an iPhone, open this page in Safari to save to Photos.';
+    const a=el('a'),u=URL.createObjectURL(file);a.href=u;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);
+    markUsed(post,'save',btn,'Saved. Save again');note.hidden=false;note.textContent='Saved to your downloads. On an iPhone, open this page in Safari to save to Photos.';
   };
   box.append(btn,note);load();return box;
 }
 function show(id,scroll){
   const post=posts.find(p=>p.id===id);if(!post)return;
-  state.open=id;save();drawQueue();
-  const root=$('post');root.replaceChildren();
-  const top=el('div','top'),pre=el('div');pre.id='preview';pre.append(media(post.file,true));
-  const info=el('div');info.append(el('h2','',post.title),el('p','',post.type));
-  if(post.when)info.append(el('p','',post.when));
-  top.append(pre,info);root.append(top,saveStep(post));
+  mem.open=id;save();drawQueue();
+  const root=$('post'),top=el('div','top'),pre=el('div'),info=el('div');root.replaceChildren();
+  pre.id='preview';pre.append(thumb(post));info.append(el('h2','',post.title),el('p','',post.type));if(post.when)info.append(el('p','',post.when));
+  top.append(pre,info);root.append(top);root.append(saveStep(post));
   if(post.screenText)root.append(copyStep(post,'screen','On-screen text',post.screenText));
   const s=el('div','step'),sp=el('p','sound');sp.append(el('b','','Add the sound in Instagram'),document.createTextNode(post.sound||'Pick a trending sound.'));s.append(sp);root.append(s);
   root.append(copyStep(post,'caption','Caption',post.caption));
   const end=el('div','step'),ig=el('a','big','Open Instagram');ig.href='instagram://app';
-  const fin=el('button','big finish',state.done[id]?'Move back to ready':'Mark as scheduled');fin.style.marginTop='12px';
-  fin.onclick=()=>{
-    if(state.done[id]){delete state.done[id];save();return show(id)}
-    state.done[id]=true;save();
-    const next=posts.find(p=>!state.done[p.id]);
-    next?show(next.id,true):allDone();
+  const fin=el('button','big finish',done(id)?'Move back to ready':'Mark as scheduled');fin.style.marginTop='12px';
+  const err=el('p','err');err.setAttribute('role','alert');
+  fin.onclick=async()=>{
+    fin.disabled=true;err.textContent='';
+    try{const was=done(id);state=(await send('mark',{id,done:!was})).state;if(was)return show(id);const next=posts.find(p=>!done(p.id));next?show(next.id,true):finished()}
+    catch(e){fin.disabled=false;err.textContent='That didn’t save. Check your signal and try again.'}
   };
-  end.append(ig,fin);root.append(end);
+  let sure=false;const rm=el('button','link','Remove this post');
+  rm.onclick=async()=>{
+    if(!sure){sure=true;rm.textContent='Tap again to remove it from Post Kit';setTimeout(()=>{sure=false;rm.textContent='Remove this post'},5000);return}
+    rm.disabled=true;try{await send('remove',{id});await start()}catch(e){rm.disabled=false;err.textContent='That didn’t work. Check your signal and try again.'}
+  };
+  end.append(ig,fin,rm,err);root.append(end);
   if(scroll)window.scrollTo(0,0);
 }
-function allDone(){
-  state.open=null;save();loadId++;drawQueue();
-  const m=el('div','msg');m.append(el('h2','','Everything is scheduled'),el('p','','Tap a post above if you need it again.'));
+function finished(){
+  mem.open=null;save();loadId++;drawQueue();
+  const m=el('div','msg');m.append(el('h2','',posts.length?'Everything is scheduled':'No posts yet'),el('p','',posts.length?'Tap a post above if you need it again.':'On your Mac, open this page and choose Add posts.'));
   $('post').replaceChildren(m);window.scrollTo(0,0);
 }
 function drawQueue(){
-  const left=posts.filter(p=>!state.done[p.id]).length;
-  $('left').textContent=left+' of '+posts.length+' left';
-  const q=$('queue');
-  if(q.children.length!==posts.length)q.replaceChildren(...posts.map(p=>{
-    const b=el('button'),t=el('span','thumb');t.append(media(p.thumb||p.file));
-    b.append(t,document.createTextNode(p.type));b.onclick=()=>show(p.id);return b;
-  }));
-  posts.forEach((p,i)=>{
-    const b=q.children[i];b.className=state.done[p.id]?'done':'';
-    b.setAttribute('aria-current',p.id===state.open);
-    b.setAttribute('aria-label',p.title+', '+p.type+(state.done[p.id]?', done':''));
-  });
+  $('left').textContent=posts.length?posts.filter(p=>!done(p.id)).length+' of '+posts.length+' left':'';
+  const q=$('queue'),sig=posts.map(p=>p.id).join();
+  if(q.dataset.sig!==sig||!q.children.length){q.dataset.sig=sig;q.replaceChildren(...posts.map(p=>{const b=el('button'),t=el('span','thumb');t.append(thumb(p));b.append(t,document.createTextNode(p.type));b.onclick=()=>show(p.id);return b}))}
+  posts.forEach((p,i)=>{const b=q.children[i];b.className=done(p.id)?'done':'';b.setAttribute('aria-current',p.id===mem.open);b.setAttribute('aria-label',p.title+', '+p.type+(done(p.id)?', done':''))});
 }
-fetch('posts.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
-  posts=d.posts||[];
-  if(!posts.length){$('post').replaceChildren(el('p','msg','No posts waiting right now.'));return}
-  const start=posts.find(p=>p.id===state.open&&!state.done[p.id])||posts.find(p=>!state.done[p.id]);
-  start?show(start.id):allDone();
-}).catch(()=>$('post').replaceChildren(el('p','msg','Your posts didn’t load. Check your signal and refresh the page.')));
+
+// Adding a batch
+let found=[],problems=[],busy=false;
+$('addbtn').onclick=()=>{found=[];problems=[];$('folder').value='';$('pictures').value='';drawPicks();$('adderr').textContent='';view('add')};
+$('back').onclick=()=>{if(!busy)start()};
+$('folder').onchange=async e=>{
+  const files=[...e.target.files],at=new Map(files.map(f=>[f.webkitRelativePath,f]));found=[];problems=[];const seen=new Set();
+  for(const f of files.filter(f=>/\.md$/i.test(f.name)).sort((a,b)=>a.webkitRelativePath.localeCompare(b.webkitRelativePath))){
+    const r=parseGrok(f.webkitRelativePath,await f.text());problems.push(...r.problems);
+    for(const x of r.posts){
+      if(seen.has(x.post.id)){problems.push('“'+x.post.title+'” is in the folder twice, so it’s listed once.');continue}
+      seen.add(x.post.id);x.videoFile=x.video&&at.get(x.dir+'/'+x.video);x.photoFile=x.photo&&at.get(x.dir+'/'+x.photo);
+      x.known=state[x.post.id]||(posts.some(p=>p.id===x.post.id)?'here':'');x.on=!x.known;found.push(x);
+    }
+  }
+  if(!found.length&&!problems.length)problems.push('No Grok post files in that folder.');
+  await drawPicks();
+};
+$('pictures').onchange=async e=>{
+  const at=new Map([...e.target.files].map(f=>[f.name.toLowerCase(),f]));
+  for(const x of found)if(!x.videoFile&&!x.photoFile)x.photoFile=at.get(x.photo.split('/').pop().toLowerCase());
+  await drawPicks();
+};
+async function small(x,size,q){
+  // A still from the photo, or from the video when there is no photo.
+  const f=x.photoFile||x.videoFile,u=URL.createObjectURL(f);
+  try{
+    let src,w,h;
+    if(x.photoFile){src=new Image();src.src=u;await src.decode();w=src.naturalWidth;h=src.naturalHeight}
+    else{src=document.createElement('video');src.muted=true;src.src=u;await new Promise((ok,no)=>{src.onloadeddata=()=>{src.currentTime=.1};src.onseeked=ok;src.onerror=no});w=src.videoWidth;h=src.videoHeight}
+    const k=Math.min(1,size/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+    return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('picture')),'image/jpeg',q));
+  }finally{URL.revokeObjectURL(u)}
+}
+async function drawPicks(){
+  const rows=[];
+  for(const x of found){
+    const ready=x.videoFile||x.photoFile,r=el('label','pick'),c=el('input'),img=el('img'),d=el('div');
+    if(ready&&!x.thumb)try{x.thumb=await small(x,480,.82);x.url=URL.createObjectURL(x.thumb)}catch(e){x.videoFile=x.photoFile=null;problems.push('Couldn’t open the picture for “'+x.post.title+'”.')}
+    const ok=!!x.thumb;c.type='checkbox';c.checked=ok&&x.on;c.disabled=!ok;c.onchange=()=>{x.on=c.checked;drawUpload()};img.alt='';if(x.url)img.src=x.url;
+    d.append(el('b','',x.post.title),el('p','',x.post.type+(x.videoFile?', video':', photo')));
+    if(x.known)d.append(el('p','',{done:'Already scheduled',removed:'You removed this one before',here:'Already in Post Kit'}[x.known]));
+    if(!ok)d.append(el('p','warn','Picture not found: '+(x.photo||x.video)));
+    if(x.tags!==5)d.append(el('p','warn',x.tags+' hashtags. Your rule is 5.'));
+    r.append(c,img,d);rows.push(r);
+  }
+  $('picks').replaceChildren(...rows,...problems.map(t=>el('p','err',t)));
+  const lost=found.filter(x=>!x.thumb).length;$('missing').hidden=!lost;
+  $('missingtext').textContent=(lost===1?'1 post needs its picture.':lost+' posts need their pictures.')+' Choose the Google Drive folder they’re in: My Drive, Content Library, Images to use.';
+  $('folderlabel').textContent=found.length?'Choose a different folder':'Choose Grok’s folder';$('folderlabel').classList.toggle('finish',!!found.length);
+  drawUpload();
+}
+const chosen=()=>found.filter(x=>x.on&&x.thumb);
+function drawUpload(){const n=chosen().length;$('upload').hidden=!n;$('upload').textContent='Add '+n+(n===1?' post':' posts')+' to Post Kit'}
+$('upload').onclick=async()=>{
+  const list=chosen(),ready=[];busy=true;$('upload').disabled=true;$('adderr').textContent='';
+  try{
+    const put=async(name,b)=>{for(let t=0;;t++)try{return await api('file='+name,{method:'PUT',headers:{'Content-Type':'application/octet-stream'},body:b})}catch(e){if(t>1||e.message==='signin')throw e}};
+    for(const [i,x] of list.entries()){
+      const say=p=>{$('upload').textContent='Adding post '+(i+1)+' of '+list.length+(p?', '+p+'%':'')};say(0);
+      let f=x.videoFile||x.photoFile,mime=x.videoFile?(/\.mov$/i.test(f.name)?'video/quicktime':'video/mp4'):f.type;
+      if(!x.videoFile&&(f.size>6e6||!['image/jpeg','image/png','image/webp'].includes(mime))){f=await small(x,2400,.92);mime='image/jpeg'}
+      const n=Math.ceil(f.size/PART);if(n>40)throw Error('big');
+      for(let k=0;k<n;k++){await put(x.post.id+'.'+k,f.slice(k*PART,(k+1)*PART));say(Math.round((k+1)/n*100))}
+      await put(x.post.id+'.thumb',x.thumb);ready.push({...x.post,mime,parts:n});
+    }
+    await send('add',{posts:ready});for(const p of ready)delete mem.used[p.id];busy=false;$('upload').disabled=false;await start();
+  }catch(e){busy=false;$('upload').disabled=false;drawUpload();if(e.message!=='signin')$('adderr').textContent=e.message==='big'?'One video is over 160 MB. Untick it and try again.':'That didn’t finish, so nothing was added. Check your connection and try again.'}
+};
+window.addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
+start();
 }
 </script>
 </body>
