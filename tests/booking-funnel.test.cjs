@@ -26,7 +26,7 @@ test('each campaign captures name and email together before its own calendar', (
     assert.doesNotMatch(html, /Start planning your photo\s*shoot/i);
   }
 });
-function render(fetcher, slug = 'american-beauty') {
+function render(fetcher, slug = 'american-beauty', crypto) {
   const ids = ['lead-capture','consultation-details','consultation-email','consultation-first-name','funnel-progress','save-status','funnel-next','consultation-step','mab-consultation-calendar','campaign-next-step','consultation-title','consultation-website'];
   const nodes = Object.fromEntries(ids.map(id => [id, { hidden:false, disabled:false, textContent:'', value:'', dataset:{}, focus(){this.focused=true;}, scrollIntoView(){this.scrolled=true;}, reportValidity(){return true;}, addEventListener(type,fn){this[type]=fn;} }]));
   nodes['lead-capture'].dataset.campaign = slug;
@@ -36,7 +36,7 @@ function render(fetcher, slug = 'american-beauty') {
   nodes['mab-consultation-calendar'].dataset.src = 'https://api.leadconnectorhq.com/widget/booking/' + campaigns[slug];
   const calls = [];
   runInNewContext(script, {
-    document:{ getElementById:id=>nodes[id] }, window:{ location:{ search:'?consultation=1', hash:'#booking-calendar' } },
+    document:{ getElementById:id=>nodes[id] }, window:{ crypto, location:{ search:'?consultation=1', hash:'#booking-calendar' } },
     fetch:async(url,options)=>{calls.push({url,body:JSON.parse(options.body)});return fetcher(calls.length);},
     AbortController, URLSearchParams, setTimeout:()=>1, clearTimeout:()=>{},
   });
@@ -88,4 +88,17 @@ test('local playback and form handlers initialize before the third-party embed h
     const html = readFileSync(`${slug}/index.html`, 'utf8');
     for (const file of ['video.js','booking-funnel.js']) assert.ok(html.indexOf('/american-beauty/' + file) < html.indexOf('https://api.leadconnectorhq.com/js/form_embed.js'));
   }
+});
+
+test('older mobile crypto keeps a stable receipt ID across lost-response retries', async () => {
+  let generations = 0;
+  const f = render(() => { throw Error('Lost response'); }, 'american-beauty', {
+    getRandomValues(bytes) { bytes.fill(++generations); return bytes; },
+  });
+  await f.submit(); await f.submit();
+  assert.match(f.calls[0].body.captureId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.equal(f.calls[1].body.captureId, f.calls[0].body.captureId);
+  assert.equal(generations, 1);
+  f.nodes['consultation-email'].value = 'changed@example.test'; await f.submit();
+  assert.notEqual(f.calls[2].body.captureId, f.calls[0].body.captureId);
 });

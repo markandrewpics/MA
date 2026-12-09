@@ -18,12 +18,21 @@
   // identifiers are placed in URLs, analytics, or browser storage.
   let captureId = null;
   let submittedDetails = '';
+  const newCaptureId = () => {
+    if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+    // Older mobile WebViews have getRandomValues but not randomUUID.
+    if (!window.crypto?.getRandomValues) return undefined;
+    const bytes = window.crypto.getRandomValues(new Uint8Array(16));
+    bytes[6] = (bytes[6] & 15) | 64; bytes[8] = (bytes[8] & 63) | 128;
+    const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    return [hex.slice(0,8), hex.slice(8,12), hex.slice(12,16), hex.slice(16,20), hex.slice(20)].join('-');
+  };
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || !form.reportValidity()) return;
     const details = JSON.stringify([firstName.value.trim(), email.value.trim().toLowerCase()]);
     if (details !== submittedDetails) {
-      captureId = window.crypto?.randomUUID?.() || undefined;
+      captureId = newCaptureId();
       submittedDetails = details;
     }
     busy = true; next.disabled = true; next.textContent = 'Saving…';
