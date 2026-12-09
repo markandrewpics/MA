@@ -18,7 +18,7 @@ function visit({ hostname = 'www.markandrewboudoir.com', pathname = '/birthday-b
   Object.defineProperty(nodes['studio-video'], 'played', { get: () => ({ length: ranges.length, start: i => ranges[i][0], end: i => ranges[i][1] }) });
   const window = { addEventListener(event, fn) { windowListeners[event] = fn; }, location: { hostname, pathname, search }, clarity: clarity || ((...args) => calls.push(args)) };
   const context = { window, navigator: privacy, URLSearchParams, setTimeout: fn => { timers.set(++timerId, fn); return timerId; }, clearTimeout: id => timers.delete(id),
-    document: { getElementById: id => nodes[id], createElement: () => ({}), head: { appendChild: node => scripts.push(node) } },
+    document: { getElementById: id => nodes[id], querySelectorAll: () => [nodes['campaign-next-step']], createElement: () => ({}), head: { appendChild: node => scripts.push(node) } },
     MutationObserver: class { constructor(fn) { this.fn = fn; } observe(node) { observers.push({ node, fn: this.fn }); } },
   };
   const run = () => runInNewContext(source, context);
@@ -120,4 +120,21 @@ test('restored pages can re-announce their view without changing consent or clai
   assert.equal(v.events().filter(e=>e==='landing_page_view').length,2);
   assert.ok(!v.events().includes('video_started'));
   assert.ok(v.calls.some(c=>c[0]==='set' && c[1]==='traffic_type' && c[2]==='verification'));
+});
+
+test('expanded campaign routes preserve playback measurement and label the variant', () => {
+  for (const campaign of ['american-beauty','birthday-boudoir','50-off-boudoir']) {
+    const f = visit({pathname:`/${campaign}/experience/`});
+    assert.ok(f.calls.some(c=>c[0]==='set'&&c[1]==='campaign_page'&&c[2]===campaign));
+    assert.ok(f.calls.some(c=>c[0]==='set'&&c[1]==='landing_variant'&&c[2]==='expanded'));
+    f.nodes['studio-video'].fire('playing');
+    assert.ok(f.events().includes('video_started'));
+    f.nodes['campaign-next-step'].dataset.consultationCta='planning';
+    f.nodes['campaign-next-step'].fire('click');
+    assert.ok(f.events().includes('consultation_cta_clicked'));
+    assert.ok(f.events().includes('consultation_cta_planning'));
+  }
+  assert.ok(visit().calls.some(c=>c[0]==='set'&&c[1]==='landing_variant'&&c[2]==='original'));
+  assert.equal(visit({pathname:'/american-beauty/other/'}).scripts.length,0);
+  assert.equal(visit({pathname:'/american-beauty/experience/',privacy:{globalPrivacyControl:true}}).scripts.length,0);
 });

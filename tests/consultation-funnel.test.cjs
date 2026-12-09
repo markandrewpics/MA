@@ -177,3 +177,20 @@ test('unverified receipt cannot return a successful save; retry recovers a store
   assert.equal((await f.service.saveDetails(input)).saved,'details');
   assert.equal(f.notes.length,1);
 });
+
+test('capture receipts retain the landing variant without changing campaign routing or retry identity', async () => {
+  for (const landingVariant of [undefined,'original','expanded']) {
+    const f=fixture();
+    const input={campaign:slug,firstName:'Test',email:address,landingVariant,captureId:'44444444-4444-4444-8444-444444444444'};
+    const first=await f.service.saveDetails(input);
+    const again=await f.service.saveDetails(input);
+    assert.equal(first.calendar,core.CAMPAIGNS[slug].calendar);
+    assert.equal(again.capture.id,first.capture.id);
+    assert.equal(f.notes.length,1);
+    assert.equal(JSON.parse(f.notes[0].body.slice('MAB_CAPTURE_V1 '.length)).landingVariant,landingVariant||'original');
+    assert.equal(f.record.source,core.CAMPAIGNS[slug].source);
+  }
+  const f=fixture();
+  await assert.rejects(()=>f.service.saveDetails({campaign:slug,firstName:'Test',email:address,landingVariant:'invalid'}));
+  assert.equal(f.calls.length,0);
+});

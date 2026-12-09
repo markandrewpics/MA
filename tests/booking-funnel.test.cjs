@@ -102,3 +102,11 @@ test('older mobile crypto keeps a stable receipt ID across lost-response retries
   f.nodes['consultation-email'].value = 'changed@example.test'; await f.submit();
   assert.notEqual(f.calls[2].body.captureId, f.calls[0].body.captureId);
 });
+
+test('expanded form preserves its variant when saving and opens the matching calendar', async () => {
+  const f=render(()=>reply({ok:true,saved:'details',calendar:campaigns['american-beauty']}));
+  f.nodes['lead-capture'].dataset.landingVariant='expanded';
+  await f.submit();
+  assert.equal(f.calls[0].body.landingVariant,'expanded');
+  assert.equal(f.nodes['consultation-step'].hidden,false);
+});

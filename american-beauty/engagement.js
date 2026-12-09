@@ -2,7 +2,8 @@
 (() => {
   'use strict';
   const allowedHosts = ['www.markandrewboudoir.com', 'markandrewboudoir.com'];
-  const campaign = window.location.pathname.match(/^\/(american-beauty|birthday-boudoir|50-off-boudoir)\/(?:index\.html)?$/)?.[1];
+  const route = window.location.pathname.match(/^\/(american-beauty|birthday-boudoir|50-off-boudoir)\/(experience\/)?(?:index\.html)?$/);
+  const campaign = route?.[1];
   if (!campaign || !allowedHosts.includes(window.location.hostname)) return;
   if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
   if (window.mabEngagementLoaded) return;
@@ -19,6 +20,7 @@
   // the session. Only an actual visitor choice should update consent via a CMP.
   // Never manufacture a consent grant or override the privacy signals above.
   send('set', 'campaign_page', campaign);
+  send('set', 'landing_variant', route[2] ? 'expanded' : 'original');
   send('set', 'tracking_version', '2026-12-09');
   send('set', 'traffic_type', new URLSearchParams(window.location.search).has('mab_tracking_test') ? 'verification' : 'visitor');
 
@@ -89,7 +91,15 @@
     form.addEventListener('invalid', () => once('form_validation_error'), true);
     form.addEventListener('submit', () => once('form_submit_attempt'), true);
   }
-  document.getElementById('campaign-next-step')?.addEventListener('click', () => once('consultation_cta_clicked'));
+  for (const cta of document.querySelectorAll('#campaign-next-step, [data-consultation-cta]')) {
+    cta.addEventListener('click', () => {
+      once('consultation_cta_clicked');
+      const placement = cta.dataset.consultationCta;
+      if (['after-video', 'planning', 'posing', 'reveal', 'after-gallery'].includes(placement)) {
+        once('consultation_cta_' + placement.replaceAll('-', '_'));
+      }
+    });
+  }
   const status = document.getElementById('save-status');
   if (status) {
     // Observe the existing verified-save state; do not replace the submission

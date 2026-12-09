@@ -42,7 +42,7 @@
     try {
       const response = await fetch('/api/consultation-funnel', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', signal: controller.signal,
-        body: JSON.stringify({ step: 'details', campaign: root.dataset.campaign, firstName: firstName.value, email: email.value, captureId, verification: new URLSearchParams(window.location.search).has('mab_tracking_test'), website: document.getElementById('consultation-website')?.value || '' }),
+        body: JSON.stringify({ step: 'details', campaign: root.dataset.campaign, ...(root.dataset.landingVariant ? { landingVariant: root.dataset.landingVariant } : {}), firstName: firstName.value, email: email.value, captureId, verification: new URLSearchParams(window.location.search).has('mab_tracking_test'), website: document.getElementById('consultation-website')?.value || '' }),
       });
       const result = await response.json();
       if (!response.ok || result.ok !== true) throw new Error(result.error || 'We couldn’t confirm your details were saved.');
