@@ -68,7 +68,7 @@ test('the nightly key can only list ids and add new posts', async () => {
   const { store, call, auth, robot } = setup();
   assert.equal((await call('PUT', 'file=one.0', Buffer.from('1'), robot)).status, 200);
   assert.equal((await call('POST', 'action=add', { posts: [post('one')] }, robot)).status, 200);
-  assert.deepEqual((await call('GET', 'action=known', undefined, robot)).json, { known: { one: 'ready' } });
+  assert.deepEqual((await call('GET', 'action=known', undefined, robot)).json.known, { one: 'ready' });
   for (const [m, q] of [['GET', 'action=posts'], ['GET', 'file=one.0'], ['POST', 'action=mark'], ['POST', 'action=remove'], ['POST', 'action=logout']])
     assert.equal((await call(m, q, { id: 'one', done: true }, robot)).status, 401, m + q);
   assert.equal((await call('PUT', 'file=one.0', Buffer.from('evil'), robot)).status, 409);
@@ -98,4 +98,21 @@ test('captions are shown with at most 5 hashtags', async () => {
   const { call, auth } = setup();
   await call('POST', 'action=add', { posts: [{ ...post('one'), caption: 'Hi\n\n#a #b #c #d #e #f' }] }, auth);
   assert.equal((await call('GET', 'action=posts', undefined, auth)).json.posts[0].caption, 'Hi\n\n#a #b #c #d #e');
+});
+test('the nightly key can reword unscheduled posts and nothing else about them', async () => {
+  const { store, call, auth, robot } = setup();
+  const sum = (c, s = '') => require('node:crypto').createHash('sha256').update(c + '\0' + s).digest('hex');
+  await call('PUT', 'file=one.0', Buffer.from('pic'), robot);
+  await call('POST', 'action=add', { posts: [{ ...post('one'), screenText: 'Old' }, post('two')] }, robot);
+  assert.equal((await call('GET', 'action=known', undefined, robot)).json.wording.one, sum('C', 'Old'));
+  assert.equal((await call('POST', 'action=reword', { id: 'one', title: 'New', caption: 'Néw ✨', parts: 9, mime: 'video/mp4', type: 'X' }, robot)).status, 200);
+  assert.deepEqual((await call('GET', 'action=posts', undefined, auth)).json.posts.map(p => p.id), ['one', 'two']);
+  assert.deepEqual(JSON.parse(store.get('post-kit/posts.json'))[0], { ...post('one'), title: 'New', caption: 'Néw ✨' });
+  assert.equal((await call('GET', 'action=known', undefined, robot)).json.wording.one, sum('Néw ✨'));
+  assert.equal(store.get('post-kit/files/one.0').toString(), 'pic');
+  assert.equal((await call('POST', 'action=reword', { id: 'one', title: 'New', caption: '' }, robot)).status, 400);
+  assert.equal((await call('POST', 'action=reword', { id: 'nope', title: 'N', caption: 'C' }, robot)).status, 409);
+  await call('POST', 'action=mark', { id: 'two', done: true }, auth);
+  assert.equal((await call('POST', 'action=reword', { id: 'two', title: 'N', caption: 'N' }, robot)).status, 409);
+  assert.equal((await call('POST', 'action=reword', { id: 'one', title: 'N', caption: 'N' })).status, 401);
 });
