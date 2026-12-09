@@ -12,6 +12,7 @@
   const calendar = document.getElementById('mab-consultation-calendar');
   const jump = document.getElementById('campaign-next-step');
   if (!root || !form || !email || !firstName || !calendar?.dataset.src) return;
+  next.disabled = false;
   let busy = false;
   // Keep the same receipt key for a retry after a lost response. No answers or
   // identifiers are placed in URLs, analytics, or browser storage.

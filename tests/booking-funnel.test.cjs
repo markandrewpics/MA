@@ -81,3 +81,11 @@ test('network and timeout failures show retry guidance without discarding answer
     assert.equal(f.nodes['mab-consultation-calendar'].src,undefined); assert.equal(f.nodes['consultation-first-name'].value,'Test');
   }
 });
+
+
+test('local playback and form handlers initialize before the third-party embed helper', () => {
+  for (const slug of Object.keys(campaigns)) {
+    const html = readFileSync(`${slug}/index.html`, 'utf8');
+    for (const file of ['video.js','booking-funnel.js']) assert.ok(html.indexOf('/american-beauty/' + file) < html.indexOf('https://api.leadconnectorhq.com/js/form_embed.js'));
+  }
+});
