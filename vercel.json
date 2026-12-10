@@ -546,6 +546,9 @@
     },
     "api/consultation-funnel/index.js": {
       "maxDuration": 60
+    },
+    "api/content-days/index.js": {
+      "maxDuration": 60
     }
   }
 }
