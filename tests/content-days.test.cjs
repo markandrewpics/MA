@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const core = require('../lib/content-days/core.cjs');
 const {makeHandler} = require('../api/content-days/index.js');
 const c = core.config({PHOTO_GHL_TOKEN:'test',PHOTO_LINK_SECRET:'x'.repeat(32)});
-const input = {firstName:'Application',lastName:'Test',email:'application@example.invalid',phone:'202-555-0199',birthday:'1990-01-01',sharing:'maybe',concerns:['other'],reason:'Verification only.',adult:true,agreement:true,contactConsent:true,captureId:'5ab125cd-960b-47cd-aa9b-3517108eb1ae'};
+const input = {offerVersion:core.OFFER_VERSION,firstName:'Application',lastName:'Test',email:'application@example.invalid',phone:'202-555-0199',birthday:'1990-01-01',sharing:'maybe',concerns:['other'],reason:'Verification only.',adult:true,agreement:true,contactConsent:true,captureId:'5ab125cd-960b-47cd-aa9b-3517108eb1ae'};
 function fixture({wrongNote=false,failTag=false}={}) {
  const p = {id:'contact-test-1234',locationId:c.location,tags:['existing-tag'],dnd:true,dndSettings:{SMS:{status:'active'}}};
  const notes=[]; const calls=[];
@@ -23,7 +23,7 @@ function fixture({wrongNote=false,failTag=false}={}) {
 test('application saves every answer, verifies receipt and preserves opt-outs',async()=>{
  const f=fixture();const result=await f.service.save(input);assert.equal(result.saved,'application');
  const saved=JSON.parse(f.notes[0].body.slice(core.PREFIX.length));
- assert.deepEqual(saved.answers,core.validate(input));assert.equal(saved.offer.collectionCredit,500);assert.equal(f.p.dnd,true);assert.equal(f.p.dndSettings.SMS.status,'active');assert(f.p.tags.includes('existing-tag'));
+ assert.deepEqual(saved.answers,core.validate(input));assert.equal(saved.offer.sessionRetainer,0);assert.equal(saved.offer.regularBookingRetainer,499);assert.equal(saved.offer.deposit,99);assert.equal(saved.offer.printCredit,99);assert.equal(saved.offer.printCreditAppliesTo,'chosen collection');assert.equal(saved.offer.collectionCredit,undefined);assert.equal(saved.consentVersion,core.OFFER_VERSION);assert.equal(f.p.dnd,true);assert.equal(f.p.dndSettings.SMS.status,'active');assert(f.p.tags.includes('existing-tag'));
  assert(!f.calls.some(x=>/conversations|appointments|workflows/.test(x.path)));assert(!JSON.stringify(result).includes(input.email));
 });
 test('a retry reuses the verified application and never duplicates its note or tag',async()=>{const f=fixture();const a=await f.service.save(input);const b=await f.service.save(input);assert.deepEqual(a,b);assert.equal(f.notes.length,1);assert.equal(f.calls.filter(x=>x.path.endsWith('/tags')).length,1);});
@@ -36,3 +36,5 @@ function res(){return {headers:{},setHeader(k,v){this.headers[k]=v;},status(n){t
 test('endpoint rejects foreign origins, bots and oversized payloads without CRM calls',async()=>{let calls=0;const h=makeHandler({PHOTO_GHL_TOKEN:'test',PHOTO_LINK_SECRET:'x'.repeat(32)},()=>{calls++;return async()=>{};});for(const req of [{method:'POST',headers:{origin:'https://example.com','content-type':'application/json'},body:input},{method:'POST',headers:{origin:'https://www.markandrewboudoir.com','content-type':'application/json'},body:{...input,website:'spam'}},{method:'POST',headers:{origin:'https://www.markandrewboudoir.com','content-type':'application/json'},body:{...input,reason:'a'.repeat(17000)}}]){const r=res();await h(req,r);assert([400,403].includes(r.code));}assert.equal(calls,0);});
 test('endpoint reports unavailable service without dropping into success',async()=>{const r=res();await makeHandler({})({method:'POST',headers:{origin:'https://www.markandrewboudoir.com','content-type':'application/json'},body:input},r);assert.equal(r.code,503);assert.equal(r.body.ok,undefined);});
 test('valid endpoint request only succeeds after contact, note and tag verification',async()=>{const f=fixture();const r=res();await makeHandler({PHOTO_GHL_TOKEN:'test',PHOTO_LINK_SECRET:'x'.repeat(32)},()=>f.api)({method:'POST',headers:{origin:'https://www.markandrewboudoir.com','content-type':'application/json'},body:input},r);assert.equal(r.code,200);assert.equal(r.body.saved,'application');assert.equal(f.notes.length,1);assert.equal(r.headers['Cache-Control'],'private, no-store');});
+
+test('outdated offer consent is rejected before any CRM writes',async()=>{for(const version of [undefined,'2026-12-10']){const f=fixture();await assert.rejects(f.service.save({...input,offerVersion:version}),/offer has been updated/);assert.equal(f.calls.length,0);}});
