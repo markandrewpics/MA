@@ -56,3 +56,15 @@ test('Mark Andrew links page resolves on the AI domain without adding neighborin
   'https://www.markandrewboudoir.com/'
  ]);
 });
+
+test('selected work page exposes only intended portfolio files on the AI domain',()=>{
+ for(const path of ['/selected-work','/selected-work/','/selected-work?from=qr']) assert.deepEqual(route(path),{type:'rewrite',path:'/ai-site/selected-work/index.html'});
+ for(const path of ['/ai-site/selected-work/mark-boughton.jpg','/ai-site/selected-work/Mark-Boughton-Resume.pdf','/ai-site/selected-work/Mark-Boughton-Food-Bank-Media-Kit.pdf']){
+  assert.equal(route(path).type,'next');
+  assert.equal(route(path,'www.markandrewboudoir.com').type,'not-found');
+ }
+ for(const path of ['/ai-site/selected-work/index.html','/ai-site/selected-work/private.json','/selected-work/admin'])assert.equal(route(path).type,'not-found');
+ assert.equal(route('/selected-work','www.markandrewboudoir.com').type,'not-found');
+ assert.equal(route('/selected-work?from=qr','www.markandrew.ai').url,'https://markandrew.ai/selected-work?from=qr');
+ assert.equal(route('/').path,'/ai-site/coming-soon.html');
+});
