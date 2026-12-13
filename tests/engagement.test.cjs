@@ -4,7 +4,7 @@ const { readFileSync } = require('node:fs');
 const { runInNewContext } = require('node:vm');
 const source = readFileSync('american-beauty/engagement.js', 'utf8');
 
-function visit({ hostname = 'www.markandrewboudoir.com', pathname = '/birthday-boudoir/', search = '', privacy = {}, clarity } = {}) {
+function visit({ hostname = 'www.markandrewboudoir.com', pathname = '/birthday-boudoir/', search = '', privacy = {}, clarity, nativeApplication = false } = {}) {
   const calls = [], scripts = [], observers = [], windowListeners = {}, timers = new Map();
   let timerId = 0;
   const nodes = Object.fromEntries(['studio-video', 'studio-video-play', 'studio-video-callout', 'consultation-details', 'campaign-next-step', 'save-status', 'consultation-step', 'mab-consultation-calendar'].map(id => [id, {
@@ -18,7 +18,7 @@ function visit({ hostname = 'www.markandrewboudoir.com', pathname = '/birthday-b
   Object.defineProperty(nodes['studio-video'], 'played', { get: () => ({ length: ranges.length, start: i => ranges[i][0], end: i => ranges[i][1] }) });
   const window = { addEventListener(event, fn) { windowListeners[event] = fn; }, location: { hostname, pathname, search }, clarity: clarity || ((...args) => calls.push(args)) };
   const context = { window, navigator: privacy, URLSearchParams, setTimeout: fn => { timers.set(++timerId, fn); return timerId; }, clearTimeout: id => timers.delete(id),
-    document: { getElementById: id => nodes[id], querySelectorAll: () => [nodes['campaign-next-step']], createElement: () => ({}), head: { appendChild: node => scripts.push(node) } },
+    document: { getElementById: id => nativeApplication ? undefined : nodes[id], querySelectorAll: () => nativeApplication ? [] : [nodes['campaign-next-step']], createElement: () => ({}), head: { appendChild: node => scripts.push(node) } },
     MutationObserver: class { constructor(fn) { this.fn = fn; } observe(node) { observers.push({ node, fn: this.fn }); } },
   };
   const run = () => runInNewContext(source, context);
@@ -29,7 +29,7 @@ function visit({ hostname = 'www.markandrewboudoir.com', pathname = '/birthday-b
   };
 }
 
-test('tracker stays on the three authorized production pages and respects privacy signals', () => {
+test('tracker stays on authorized production pages and respects privacy signals', () => {
   for (const options of [{ hostname: 'localhost' }, { hostname: 'markandrew.ai' }, { pathname: '/client-call/' }, { pathname: '/' }, { privacy: { globalPrivacyControl: true } }, { privacy: { doNotTrack: '1' } }]) {
     const v = visit(options);
     assert.equal(v.scripts.length, 0);
@@ -49,8 +49,25 @@ test('verification visits are labeled and startup preserves the project and visi
   assert.equal(v.scripts.length, 1);
   assert.ok(!v.calls.some(c => c[0] === 'consent' || c[0] === 'consentv2'));
   assert.equal(v.events().filter(event => event === 'landing_page_view').length, 1);
-  assert.ok(v.calls.some(c => c[0] === 'set' && c[1] === 'tracking_version' && c[2] === '2026-12-09'));
+  assert.ok(v.calls.some(c => c[0] === 'set' && c[1] === 'tracking_version' && c[2] === '2026-12-13'));
   assert.ok(v.calls.some(c => c[0] === 'set' && c[1] === 'traffic_type' && c[2] === 'verification'));
+});
+
+test('Content Days collects page heatmaps without treating the native application iframe as a lead', () => {
+  for (const pathname of ['/content-days', '/content-days/', '/content-days/index.html']) {
+    const v = visit({ pathname, nativeApplication: true });
+    v.run();
+    assert.equal(v.scripts.length, 1);
+    assert.equal(v.scripts[0].src, 'https://www.clarity.ms/tag/znrh63cw7y');
+    assert.deepEqual(v.events(), ['landing_page_view']);
+    assert.ok(v.calls.some(c => c[0] === 'set' && c[1] === 'campaign_page' && c[2] === 'content-days'));
+    for (const privacy of [{ globalPrivacyControl: true }, { doNotTrack: '1' }]) {
+      assert.equal(visit({ pathname, nativeApplication: true, privacy }).scripts.length, 0);
+    }
+  }
+  for (const pathname of ['/content-days/experience/', '/content-days/private', '/content-daysindex.html']) {
+    assert.equal(visit({ pathname }).scripts.length, 0);
+  }
 });
 
 test('video milestones count played ranges, not seeking or repeated plays', () => {

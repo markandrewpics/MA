@@ -2,7 +2,8 @@
 (() => {
   'use strict';
   const allowedHosts = ['www.markandrewboudoir.com', 'markandrewboudoir.com'];
-  const route = window.location.pathname.match(/^\/(american-beauty|birthday-boudoir|50-off-boudoir)\/(experience\/)?(?:index\.html)?$/);
+  const route = window.location.pathname.match(/^\/(american-beauty|birthday-boudoir|50-off-boudoir)(?:\/(experience))?(?:\/(?:index\.html)?)?$/)
+    || window.location.pathname.match(/^\/(content-days)(?:\/(?:index\.html)?)?$/);
   const campaign = route?.[1];
   if (!campaign || !allowedHosts.includes(window.location.hostname)) return;
   if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
@@ -21,7 +22,7 @@
   // Never manufacture a consent grant or override the privacy signals above.
   send('set', 'campaign_page', campaign);
   send('set', 'landing_variant', route[2] ? 'expanded' : 'original');
-  send('set', 'tracking_version', '2026-12-09');
+  send('set', 'tracking_version', '2026-12-13');
   send('set', 'traffic_type', new URLSearchParams(window.location.search).has('mab_tracking_test') ? 'verification' : 'visitor');
 
   const sent = new Set();
