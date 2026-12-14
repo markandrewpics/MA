@@ -78,3 +78,39 @@ test('selected work page exposes only intended portfolio files on the AI domain'
  assert.equal(route('/selected-work?from=qr','www.markandrew.ai').url,'https://markandrew.ai/selected-work?from=qr');
  assert.equal(route('/').path,'/ai-site/coming-soon.html');
 });
+
+test('selected work keeps its photography, guide and media on markandrew.ai',()=>{
+ const fs=require('node:fs'), root=require('node:path').resolve(__dirname,'..');
+ const read=file=>fs.readFileSync(root+'/ai-site/selected-work/'+file,'utf8');
+ const landing=read('index.html'), gallery=read('photography.html'), guide=read('styling-guide.html');
+ for(const path of ['/selected-work/photography','/selected-work/photography/','/commercialportfolio','/commercialportfolio/']){
+  assert.deepEqual(route(path),{type:'rewrite',path:'/ai-site/selected-work/photography.html'});
+ }
+ for(const path of ['/selected-work/styling-guide','/selected-work/styling-guide/']) {
+  assert.deepEqual(route(path),{type:'rewrite',path:'/ai-site/selected-work/styling-guide.html'});
+ }
+ assert.equal(route('/commercialportfolio/','www.markandrewboudoir.com').type,'next');
+ assert.equal(route('/selected-work/photography','www.markandrewboudoir.com').type,'not-found');
+ const portraits=[...gallery.matchAll(/<img [^>]+src="([^"]+\.webp)"/g)].map(m=>m[1]);
+ assert.equal(portraits.length,16);
+ assert.equal(new Set(portraits).size,16);
+ assert.doesNotMatch(gallery,/<figcaption/);
+ assert.doesNotMatch(landing,/<details|How I would handle each responsibility|How I would do the job|Get the two-page kit|22 short|46 pieces|A styling question became|25-hour/);
+ assert.match(landing,/50\+ short-form posts/);
+ assert.match(landing,/26 short-form Reels/);
+ assert.match(landing,/26 carousels/);
+ assert.equal(landing.split('Mark-Boughton-Food-Bank-Media-Kit.pdf').length-1,1);
+ assert.equal(landing.split('class="slide"').length-1,4);
+ for(const page of [landing,gallery,guide]){
+  for(const [,target] of page.matchAll(/(?:src|href|poster)="([^"]+)"/g)){
+   if (/^(mailto:|tel:)/.test(target)) continue;
+   if (target.startsWith('#')) {assert.ok(page.includes('id="'+target.slice(1)+'"'),target);continue}
+   const u=new URL(target,'https://markandrew.ai');
+   assert.equal(u.hostname,'markandrew.ai',target);
+   const action=route(u.pathname);
+   assert.notEqual(action.type,'not-found',target);
+   assert.ok(fs.statSync(root+(action.path||u.pathname)).isFile(),target);
+   assert.equal(route(u.pathname,'www.markandrewboudoir.com').type,'not-found');
+  }
+ }
+});
