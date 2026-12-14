@@ -63,7 +63,17 @@ test('selected work page exposes only intended portfolio files on the AI domain'
   assert.equal(route(path).type,'next');
   assert.equal(route(path,'www.markandrewboudoir.com').type,'not-found');
  }
- for(const path of ['/ai-site/selected-work/index.html','/ai-site/selected-work/private.json','/selected-work/admin'])assert.equal(route(path).type,'not-found');
+ const fs = require('node:fs');
+ const root = require('node:path').resolve(__dirname,'..');
+ const html = fs.readFileSync(root + '/ai-site/selected-work/index.html','utf8');
+ const media = [...html.matchAll(/(?:src|poster)="(\/ai-site\/selected-work\/(?:reels|photography)\/[^"]+)"/g)].map(match => match[1]);
+ assert.equal(new Set(media.filter(path=>path.endsWith('.mp4'))).size,6);
+ for (const path of media) {
+  assert.equal(route(path).type,'next',path);
+  assert.ok(fs.statSync(root + path).size>0);
+  assert.equal(route(path,'www.markandrewboudoir.com').type,'not-found');
+ }
+ for(const path of ['/ai-site/selected-work/index.html','/ai-site/selected-work/private.json','/selected-work/admin','/ai-site/selected-work/reels/outtake.mp4','/ai-site/selected-work/photography/unapproved.webp'])assert.equal(route(path).type,'not-found');
  assert.equal(route('/selected-work','www.markandrewboudoir.com').type,'not-found');
  assert.equal(route('/selected-work?from=qr','www.markandrew.ai').url,'https://markandrew.ai/selected-work?from=qr');
  assert.equal(route('/').path,'/ai-site/coming-soon.html');
