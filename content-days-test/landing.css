@@ -119,6 +119,7 @@ main a.button{font:700 17px/1.2 var(--body);letter-spacing:.075em}
 .hero-offer{display:inline-block;color:var(--peach);text-transform:uppercase;font:850 clamp(64px,min(8.7vw,14svh),124px)/.98 var(--body);letter-spacing:-.014em;white-space:nowrap}
 .hero-offer span{display:flex;align-items:center;gap:.6em;color:var(--cream);font:750 clamp(15px,min(1.8vw,3svh),25px)/1.22 var(--body);letter-spacing:.105em;margin-bottom:.28em}
 .hero-offer span:before,.hero-offer span:after{content:"";height:1px;flex:1;background:var(--peach)}
+.hero-offer b{display:block;font:inherit}
 .hero-intro span{white-space:nowrap}
 .hero-intro{font:500 clamp(24px,2.15vw,33px)/1.1 var(--serif);text-wrap:balance;max-width:19em;margin:clamp(10px,1.8svh,22px) auto 0;color:#fff}
 .hero-list{display:grid;gap:clamp(7px,1.2svh,14px);justify-items:start;width:fit-content;max-width:17.45em;margin:clamp(21px,3.4svh,42px) auto 0;padding:0;list-style:none;text-align:left;font:400 clamp(17px,1.43vw,21px)/1.35 var(--body)}
@@ -142,7 +143,7 @@ main a.button{font:700 17px/1.2 var(--body);letter-spacing:.075em}
 }
 @media(max-width:740px){
  .hero{--pic:min(100vw,485px);--start:min(calc(var(--pic) * .98),45svh);--blend:calc(var(--start) - 96px)}
- .hero-photo{transform:translateX(-50%);left:50%;width:var(--pic);aspect-ratio:2/3;height:auto}
+ .hero-photo{transform:translateX(-50%);left:50%;width:var(--pic);aspect-ratio:2/3;height:auto;mask-image:linear-gradient(#000 65%,transparent)}
  .hero:after{background:linear-gradient(180deg,#0609135c,transparent 20%,transparent var(--blend),#0c13226b var(--start),#0c1322ef calc(var(--start) + 131px),var(--navy) calc(var(--start) + 201px))}
  .hero-header{position:absolute;inset:18px 5vw auto;gap:15px;max-width:490px;margin:auto}
  .hero h1{font-size:clamp(28px,8.4vw,41px);text-shadow:0 2px 8px #050910}
@@ -157,7 +158,7 @@ main a.button{font:700 17px/1.2 var(--body);letter-spacing:.075em}
  .deposit-fine{font-size:14px;margin-top:12px;line-height:1.38;max-width:355px;text-wrap:balance}
 }
 @media(min-width:485px) and (max-width:740px){
- .hero-photo{mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+ .hero-photo{mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent),linear-gradient(#000 65%,transparent);mask-composite:intersect}
 }
 @media(max-width:740px) and (max-height:715px){
  .hero{--start:min(87vw,42svh)}
@@ -173,10 +174,15 @@ main a.button{font:700 17px/1.2 var(--body);letter-spacing:.075em}
  .hero-intro{font-size:20px}
 }
 
-/* First Look film sequence */
-.walkthrough{
+/* Share one scroll interval between the opening and the first film. */
+main{
  --screen:100vh;
  --stride:clamp(340px,65vh,760px);
+}
+@supports(height:100dvh){
+ main{--screen:100dvh;--stride:clamp(340px,65svh,760px)}
+}
+.walkthrough{
  --travel:8;
  --height:min(50vh,111vw,742px);
  --width:calc(var(--height) * 2 / 3);
@@ -185,14 +191,27 @@ main a.button{font:700 17px/1.2 var(--body);letter-spacing:.075em}
  background:var(--navy);color:#faf5ed;isolation:isolate;
 }
 @supports(height:100dvh){
- .walkthrough{
-  --screen:100dvh;
-  --stride:clamp(340px,65svh,760px);
-  --height:min(50dvh,111vw,742px);
- }
+ .walkthrough{--height:min(50dvh,111vw,742px)}
 }
 /* Keep the last reel in place while the next section rises over it. */
 .reel-track{height:calc(100% + var(--screen))}
+@media(prefers-reduced-motion:no-preference){
+ .opening-ready .opening{
+  position:relative;z-index:1;pointer-events:none;
+  margin-bottom:calc(-1 * var(--screen));
+ }
+ .opening-ready .opening:after{content:"";display:block;height:var(--stride)}
+ .opening-ready .hero{
+  position:sticky;min-height:var(--screen);pointer-events:auto;
+  top:min(0px,calc(var(--screen) - var(--hero-height,var(--screen))));
+  background:rgb(12 19 34 / var(--veil,1));
+ }
+ .opening-ready .hero:after{opacity:var(--veil,1)}
+ .opening-ready .reel-track{
+  position:relative;top:calc(-1 * var(--stride));
+  height:calc(100% + var(--screen) + var(--stride));
+ }
+}
 .story-window{
  position:sticky;top:0;height:var(--screen);width:100%;overflow:hidden;isolation:isolate;
  background:
