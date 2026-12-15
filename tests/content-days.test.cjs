@@ -1,9 +1,35 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
+const {join} = require('node:path');
 const core = require('../lib/content-days/core.cjs');
 const {makeHandler} = require('../api/content-days/index.js');
 const c = core.config({PHOTO_GHL_TOKEN:'test',PHOTO_LINK_SECRET:'x'.repeat(32)});
+const page = readFileSync(join(__dirname, '../content-days/index.html'), 'utf8');
+
+test('First Look Sessions opens with a non-linked logo and a direct application link', () => {
+ const header = page.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)[1];
+ assert.match(header.replace(/<[^>]*>/g, ''), /First Look Sessions/);
+ assert.match(header, /src="\/uploads\/email\/logo-rosegold\.png"/);
+ assert.doesNotMatch(header, /<a\b|<button\b|onclick=/i);
+ assert.match(page, /href="#apply">Apply Now/);
+ assert.equal((page.match(/id="apply"/g) || []).length, 1);
+});
+
+test('the only application is masked and precedes the gallery and behind-the-scenes reels', () => {
+ const form = page.indexOf('<iframe');
+ assert.ok(page.indexOf('>Apply Now') < page.indexOf('id="apply"'));
+ assert.ok(page.indexOf('id="apply"') < form);
+ assert.ok(form < page.indexOf('class="application-gallery"'));
+ assert.ok(form < page.indexOf('id="bts-reels"'));
+ assert.equal((page.match(/<iframe\b/g) || []).length, 1);
+ assert.match(page, /data-clarity-mask="true">\s*<iframe src="https:\/\/link\.disruptormarketing\.io\/widget\/form\/jT2zQKCHCvFvNbdhFY3U"/);
+ assert.match(page, /data-consent-version="2026-12-11-native-v4"/);
+ assert.match(page, /src="https:\/\/link\.disruptormarketing\.io\/js\/form_embed\.js"/);
+ assert.match(page, /src="\/american-beauty\/engagement\.js"/);
+});
+
 const input = {offerVersion:core.OFFER_VERSION,firstName:'Application',lastName:'Test',email:'application@example.invalid',phone:'202-555-0199',birthday:'1990-01-01',sharing:'maybe',concerns:['other'],reason:'Verification only.',adult:true,agreement:true,contactConsent:true,captureId:'5ab125cd-960b-47cd-aa9b-3517108eb1ae'};
 function fixture({wrongNote=false,failTag=false}={}) {
  const p = {id:'contact-test-1234',locationId:c.location,tags:['existing-tag'],dnd:true,dndSettings:{SMS:{status:'active'}}};
