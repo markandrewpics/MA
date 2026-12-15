@@ -19,12 +19,11 @@
   // The native poster can disappear as soon as play() starts, before a
   // decoded frame reaches the screen. Keep the still above the video until then.
   function coverUntilPainted(video) {
-    const still = document.createElement('canvas');
+    let still = new Image();
     still.className = 'clip-still';
-    still.setAttribute('aria-hidden', 'true');
-    still.width = 540;
-    still.height = 960;
-    still.style.backgroundImage = 'url("' + video.poster + '")';
+    still.alt = '';
+    still.decoding = 'sync';
+    still.src = video.poster;
     video.after(still);
 
     let generation = 0;
@@ -33,6 +32,16 @@
       // Retain the paused frame on return, even if the browser released the
       // video surface offscreen. Copy once on pause, never on every scroll.
       if (still.hidden && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+        if (!(still instanceof HTMLCanvasElement)) {
+          const snapshot = document.createElement('canvas');
+          snapshot.className = 'clip-still';
+          snapshot.setAttribute('aria-hidden', 'true');
+          snapshot.width = 540;
+          snapshot.height = 960;
+          snapshot.hidden = true;
+          still.replaceWith(snapshot);
+          still = snapshot;
+        }
         const ctx = still.getContext('2d');
         if (!ctx) return;
         ctx.drawImage(video, 0, 0, still.width, still.height);
@@ -51,8 +60,18 @@
       // A frame callback can run just before compositing. Give the browser
       // a paint before removing the cover, including on older mobile browsers.
       const painted = () => requestAnimationFrame(() => requestAnimationFrame(reveal));
-      if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(painted);
-      else painted();
+      if (video.requestVideoFrameCallback) {
+        video.requestVideoFrameCallback(painted);
+      } else {
+        // 'playing' alone can fire before any pixels have reached the screen.
+        const start = video.currentTime;
+        function waitForProgress() {
+          if (current !== generation || video.paused) return;
+          if (Math.abs(video.currentTime - start) >= .05) painted();
+          else requestAnimationFrame(waitForProgress);
+        }
+        waitForProgress();
+      }
     });
   }
 
