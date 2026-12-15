@@ -30,6 +30,16 @@ test('all calls to action use one masked native dialog and preserve the form rec
  assert.match(page, /src="\/american-beauty\/engagement\.js"/);
 });
 
+test('filming offers three choices and replaces the question with the fee requirement on hesitation', () => {
+ const script = readFileSync(join(__dirname,'../content-days/native-steps.js'),'utf8');
+ const choices = script.match(/const choices = \[([\s\S]+?)\]\.map/)[1];
+ assert.deepEqual([...choices.matchAll(/\['([^']+)',/g)].map(match => match[1]),
+  ['Yes, I’m interested','Maybe, let’s talk','Probably not']);
+ assert.match(script, /heading\.textContent = mode === 'comfort'\s*\? 'Filming and sharing behind-the-scenes footage is required for your session fee to be waived\.'\s*: current\.title/);
+ assert.match(script, /We’ll only share footage you approve\./);
+ assert.match(script, /Are you still interested\?<\/h3>\s*<button[^>]*>Yes, let’s talk<\/button>/);
+});
+
 test('the popup and embedded form exchange only navigation events', () => {
  const launcher = readFileSync(join(__dirname,'../content-days/application.js'),'utf8');
  const steps = readFileSync(join(__dirname,'../content-days/native-steps.js'),'utf8');

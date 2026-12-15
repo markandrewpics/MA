@@ -35,8 +35,8 @@
   if (!share || !submit || !age?.querySelector('input[type=checkbox]') || !permission?.querySelector('input[type=checkbox]') || !offer?.querySelector('input[type=checkbox]') || steps.some(step => step.items.some(item => !item))) return false;
   const radios = [...share.querySelectorAll('input[type=radio]')];
   const choices = [
-   ['Yes', 'Yes, I’m interested!'], ['Maybe', 'Maybe — let’s talk.'],
-   ['Yes, I’m interested', 'Yes, I’m interested!'], ['Maybe, let’s talk', 'Maybe — let’s talk.'],
+   ['Yes, I’m interested', 'Yes, I’m interested!'],
+   ['Maybe, let’s talk', 'Maybe — let’s talk.'],
    ['Probably not', 'Probably not.']
   ].map(([label, fallback]) => ({label, input:radios.find(r => r.value === label) || radios.find(r => r.value === fallback)}));
   if (choices.some(choice => !choice.input) || concerns.querySelectorAll('input[type=checkbox]').length !== 7) return false;
@@ -60,15 +60,10 @@
    <p id="fl-hint"></p>
    <div id="fl-answers"></div>
    <div id="fl-comfort" hidden>
-    <p>To have your session fee waived, you’ll need to be comfortable with us filming and sharing some behind-the-scenes footage.</p>
-    <p>On our first call, we’ll talk about what feels comfortable for you. After your shoot, you’ll have the final say on what we share. We’ll only share footage you approve in writing.</p>
+    <p>On our first call we’ll talk about what feels comfortable for you.</p>
+    <p>For the footage after you shoot, we’ll have the final say on what we share. We’ll only share footage you approve.</p>
     <h3 tabindex="-1">Are you still interested?</h3>
     <button type="button" class="fl-action">Yes, let’s talk</button>
-    <button type="button" class="fl-decline">No, thank you</button>
-   </div>
-   <div id="fl-exit" hidden>
-    <p>Thanks for letting us know. Your application hasn’t been submitted.</p>
-    <button type="button" class="fl-action">Close application</button>
    </div>`);
   const bottom = make(`
    <a id="fl-privacy" href="https://www.markandrewboudoir.com/privacy-policy/" target="_blank" rel="noopener">Read the privacy notice</a>
@@ -86,7 +81,7 @@
   fields.after(bottom);
   const get = selector => root.querySelector(selector);
   const heading = get('#fl-title'), hint = get('#fl-hint'), answers = get('#fl-answers');
-  const comfort = get('#fl-comfort'), exit = get('#fl-exit'), back = get('#fl-back');
+  const comfort = get('#fl-comfort'), back = get('#fl-back');
   const next = bottom.querySelector('button'), error = get('#fl-error');
   const progress = get('.fl-progress');
   const labels = ['Behind the scenes','About you','Contact details','Your story','The offer','Last step'];
@@ -119,12 +114,13 @@
    get('#fl-count').textContent = 'Step ' + (step+1) + ' of ' + steps.length;
    progress.setAttribute('aria-valuenow',step+1);
    progress.firstElementChild.style.width = 100*(step+1)/steps.length + '%';
-   heading.textContent = mode === 'exit' ? 'We understand.' : current.title;
+   heading.textContent = mode === 'comfort'
+    ? 'Filming and sharing behind-the-scenes footage is required for your session fee to be waived.'
+    : current.title;
    hint.textContent = current.hint || '';
    hint.hidden = !current.hint;
    answers.hidden = step !== 0 || mode !== 'start';
    comfort.hidden = mode !== 'comfort';
-   exit.hidden = mode !== 'exit';
    get('#fl-privacy').hidden = step !== 2;
    error.textContent = '';
    next.hidden = step === 0 || step === steps.length-1;
@@ -135,7 +131,7 @@
    }
    notify('first-look-ready');
   }
-  choices.forEach((choice,i) => {
+  choices.forEach(choice => {
    const button = document.createElement('button');
    button.type = 'button';
    button.textContent = choice.label;
@@ -143,22 +139,13 @@
     if (step !== 0 || mode !== 'start') return;
     choice.input.click();
     selected = choice;
-    if (i === choices.length-1) render(0,'comfort');
+    if (choice.label === 'Probably not') render(0,'comfort');
     else render(1);
    });
    answers.append(button);
   });
   comfort.querySelector('.fl-action').onclick = () => render(1);
-  comfort.querySelector('.fl-decline').onclick = () => render(0,'exit');
-  exit.querySelector('button').onclick = () => {
-   if (parent !== window) notify('first-look-close');
-   render(0);
-  };
-  if (parent === window) exit.querySelector('button').textContent = 'Back to the application';
-  back.onclick = () => {
-   if (mode === 'exit') render(0,'comfort');
-   else render(Math.max(0, step-1));
-  };
+  back.onclick = () => render(Math.max(0, step-1));
   function validate(index) {
    const fail = (text, field) => {
     if (step !== index) render(index);

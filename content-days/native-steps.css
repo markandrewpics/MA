@@ -19,7 +19,7 @@ html,body,#app,#form-builder,.ghl-form-wrap,.hl-app{background:var(--fl-navy)!im
 .fl-progress div{background:var(--fl-peach);height:100%;border-radius:4px;transition:width .3s ease}
 #_builder-form #fl-title,#_builder-form #fl-comfort h3{margin:0 0 18px!important;padding:0!important;color:var(--fl-cream)!important;font:600 clamp(25px,6.8vw,34px)/1.09 var(--fl-serif)!important;letter-spacing:-.015em;text-align:left;text-wrap:balance;outline:none}
 #_builder-form #fl-comfort h3{font-size:26px!important}
-#_builder-form #fl-hint,#_builder-form #fl-comfort p,#_builder-form #fl-exit p{
+#_builder-form #fl-hint,#_builder-form #fl-comfort p{
  margin:0 0 16px!important;color:#dbe2ed!important;font:400 17px/1.4 var(--fl-sans)!important;text-align:left;text-wrap:pretty
 }
 #_builder-form[data-step="1"] #fl-hint{margin-top:-10px!important}
@@ -55,7 +55,7 @@ html,body,#app,#form-builder,.ghl-form-wrap,.hl-app{background:var(--fl-navy)!im
 }
 #_builder-form[data-first-look] button[type=submit] *{color:inherit!important;font:inherit!important}
 #_builder-form[data-first-look] .fl-action span{margin-left:9px}
-#_builder-form[data-first-look] .fl-decline,#_builder-form[data-first-look] #fl-back{
+#_builder-form[data-first-look] #fl-back{
  color:var(--fl-cream)!important;background:transparent;width:100%;border:0;padding:8px 0 0
 }
 #_builder-form[data-first-look] #fl-error,#_builder-form[data-first-look] .error{
@@ -72,5 +72,9 @@ html,body,#app,#form-builder,.ghl-form-wrap,.hl-app{background:var(--fl-navy)!im
  .fl-progress{margin-bottom:16px}
  #_builder-form[data-step="1"] .standard-checkbox-container{padding:9px 10px!important;margin-bottom:6px!important}
  #_builder-form[data-step="1"] .standard-checkbox-container label{line-height:1.28!important}
+}
+@media(max-width:350px){
+ #_builder-form[data-step="0"] #fl-title,#_builder-form #fl-comfort h3{font-size:23px!important;margin-bottom:10px!important}
+ #_builder-form #fl-comfort p{font-size:16px!important;margin-bottom:10px!important}
 }
 @media(prefers-reduced-motion:reduce){.fl-progress div{transition:none}}
