@@ -172,6 +172,11 @@
   }
  }
  function queue(){if(!raf)raf=requestAnimationFrame(paint)}
+ // Allow for browser rounding to an integer scroll pixel, and keep both videos
+ // moving until the nearest reachable position of the next reel.
+ function atStop(index,target=Math.round(index)){
+  return Math.abs(index-target)*stride<.55;
+ }
  function revealPortrait(dt){
   const rect=floral.getBoundingClientRect();
   // Start the portrait during the last few reels, before it scrolls into view.
@@ -214,7 +219,7 @@
    }
   }
   destination=Math.max(reduced.matches?0:-1,Math.min(last,-top/stride));
-  if(Math.abs(destination-Math.round(destination))*stride<1.3)destination=Math.round(destination);
+  if(atStop(destination))destination=Math.round(destination);
   // A time-based two-stage filter softens coarse mouse ticks without layering CSS transitions.
   if(!aligned||reduced.matches||Math.abs(destination-pos)>2.5||top>stride+height*.4||top+stride*last<-height*.4){
    filtered=pos=destination;aligned=true;
@@ -241,14 +246,14 @@
   interrupt();
   if(reduced.matches){jump(index);return}
   const raw=-rail.getBoundingClientRect().top/stride;
-  if(Math.abs(index-raw)<.001)return;
+  if(atStop(raw,index))return;
   travel={from:raw,to:index,start:performance.now(),ms:duration||Math.min(910,290+Math.abs(index-raw)*600),done};
   queue();
  }
  function settle(){
   if(travel||touching||reduced.matches||dialog.open||document.hidden)return;
   const raw=-rail.getBoundingClientRect().top/stride;
-  if(raw<=-1||raw>=last||Math.abs(raw-Math.round(raw))<.003)return;
+  if(raw<=-1||raw>=last||atStop(raw))return;
   const bias=direction*.18;
   const next=Math.max(-1,Math.min(last,Math.round(raw+bias)));
   moveTo(next);
