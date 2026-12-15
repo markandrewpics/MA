@@ -348,7 +348,10 @@ main{
 .offer .price{font:500 clamp(40px,5.7vw,84px)/1.02 var(--serif);letter-spacing:-.036em;color:#fff6ec;margin:0}
 .price em{margin-top:.02em;font-size:1.32em}
 .offer-condition{margin:16px auto 0;max-width:34em;color:#f5bf98;text-align:center;text-wrap:balance}
-.offer a.button{display:flex;width:fit-content;margin-inline:auto;scroll-margin-top:18px}
+.offer a.button{display:flex;width:fit-content;margin-inline:auto}
+/* Open a review link directly, without playing through all nine reels on the way. */
+html:has(:is(#session-offer,#offer-apply,#how-title,#included-title):target){scroll-behavior:auto}
+#session-offer,#offer-apply,#how-title,#included-title{scroll-margin-top:44px}
 .offer .terms-note,.offer .artist-note{
  margin:16px auto 0;text-align:center;text-wrap:balance;color:#fff;
  font:400 clamp(14px,4.1vw,16px)/1.38 var(--body);
