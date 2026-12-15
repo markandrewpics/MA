@@ -22,6 +22,9 @@
  rail.closest('main').classList.add('opening-ready');
  const floral=document.querySelector('.floral'),portrait=floral.querySelector('img');
  const confidence=document.querySelector('.confidence p');
+ const [upper,lower]=confidence.querySelectorAll('.confidence-lead span');
+ const closingLine=confidence.querySelector('strong');
+ let quoteTravel=0,quotePhase=null;
  const words=floral.querySelectorAll('#expect-title > *');
  let reveal=null,covered=null;
  const films=Array.from(screen.querySelectorAll('.scene'),(node,i)=>{
@@ -57,6 +60,8 @@
   const rect=screen.getBoundingClientRect();
   const frame=getComputedStyle(films[0].button);
   width=rect.width;height=rect.height;
+  quoteTravel=parseFloat(getComputedStyle(floral).marginTop);
+  quotePhase=covered=null;
   frameHeight=parseFloat(frame.height);frameWidth=parseFloat(frame.width);
   stride=(rail.getBoundingClientRect().height-height)/last;
   hero.style.setProperty('--hero-height',hero.getBoundingClientRect().height+'px');
@@ -191,17 +196,51 @@
  function atStop(index,target=Math.round(index)){
   return Math.abs(index-target)*stride<.55;
  }
+ function animateQuote(photoTop,dt){
+  if(reduced.matches||!quoteTravel){
+   if(quotePhase!==0){
+    for(const node of [upper,lower,closingLine])node.removeAttribute('style');
+    quotePhase=0;
+   }
+   return;
+  }
+  // Enter as the panel rises, then use the space before the photo for the exchange.
+  const leadIn=height*.5;
+  const target=clamp(1-(photoTop-height)/(quoteTravel+leadIn));
+  if(quotePhase===target)return;
+  if(quotePhase===null||Math.abs(quotePhase-target)<.0002)quotePhase=target;
+  else {
+   quotePhase+=(target-quotePhase)*(1-Math.exp(-dt/54));
+   queue();
+  }
+  const t=quotePhase;
+  // Opposite paths with a gentle, continuous drift through the reading position.
+  const enter=clamp(1-t/.33);
+  const exit=clamp((t-.52)/.25);
+  const x=.10*(t-.42)-Math.pow(enter,2.6)+1.12*Math.pow(exit,2.25);
+  const opacity=1-smooth(clamp((Math.abs(x)-.42)/.52));
+  const zoom=1+.18*exit*exit;
+  for(const line of [upper,lower]){
+   line.style.opacity=opacity;
+   line.style.transform='translate3d('+(line===upper?x:-x)*width+'px,0,0) scale('+zoom+')';
+  }
+  // Grow the last phrase into the gap as the two lines clear the center.
+  const show=clamp((t-.681)/.17);
+  closingLine.style.opacity=smooth(clamp(show*5));
+  closingLine.style.transform=show===1?'none':'scale('+(1-.88*Math.pow(1-show,3))+')';
+ }
  function revealPortrait(dt){
   const rect=floral.getBoundingClientRect();
   // Start the portrait during the last few reels, before it scrolls into view.
   if(rect.top<height*3.25 && portrait.loading==='lazy')portrait.loading='eager';
+  animateQuote(rect.top,dt);
   // Center the quote in the space above the rising portrait, then let it fade away.
   const rise=reduced.matches?0:clamp((height-rect.top)/height);
   if(covered!==rise){
    covered=rise;
-   const scale=1-.23*smooth(clamp(rise/.72));
+   const scale=1-.34*smooth(clamp(rise/.72));
    confidence.style.transform=rise?'translate3d(0,'+(-height*rise*.48)+'px,0) scale('+scale+')':'';
-   confidence.style.opacity=1-smooth(clamp((rise-.59)/.21));
+   confidence.style.opacity=1-smooth(clamp((rise-.63)/.14));
   }
   const shown=(height-rect.top)/rect.height;
   const target=reduced.matches?1:clamp(shown/1.04);
@@ -325,10 +364,11 @@
     const visiblePhoto=Math.min(height*.61,photo*.92);
     // Offsets past the quote, travel time, then reading time for this preview only.
     const steps=[
-     [0,1800,1900],
-     [photo*.735,1520,660],
-     [photo*1.05,1000,750],
-     [photo+height-visiblePhoto,1450,0]
+     [0,1850,0],
+     [quoteTravel,3500,1050],
+     [quoteTravel+photo*.735,1520,660],
+     [quoteTravel+photo*1.05,1000,750],
+     [quoteTravel+photo+height-visiblePhoto,1450,0]
     ];
     function advance(){
      const [offset,duration,hold]=steps.shift();

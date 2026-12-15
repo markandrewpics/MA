@@ -45,17 +45,22 @@ test('the nine reels share four headings, with six clips in The Photoshoot', () 
 
 test('the confidence quote, floral portrait and $499 offer lead straight into How it works', () => {
   const hero = html.match(/<ul class="hero-list">([\s\S]*?)<\/ul>/)[1];
-  assert.match(hero, /See your edited pictures the same day they’re taken\./);
+  assert.match(hero, /See the pictures we created that day\./);
+  assert.match(html, /<p>See the artwork we created, same day of the photo shoot<\/p>/);
+  assert.doesNotMatch(html, /see(?:ing)? your (?:edited )?(?:pictures|photos|photographs)|your same-day image reveal/i);
   assert.doesNotMatch(hero, /deposit/i);
   assert.match(html, /class="deposit-fine">A \$99 deposit holds your date/);
   assert.doesNotMatch(html, /Picture yourself here|Be (a )?part of the story|have to arrive knowing/i);
   assert.match(html, /href="#what-to-expect" class="skip-stage"/);
   assert.doesNotMatch(html, /your-turn|application-gallery|Your Turn|You bring yourself/i);
+  const quote=html.match(/<div class="confidence">\s*<p>(.*?)<\/p>/)[1];
+  assert.equal(quote.replace(/<[^>]+>/g,''), 'You don’t have to show up confident, you just have to show up.');
+  assert.match(quote, /<span>You don’t have to<\/span> <span>show up confident,<\/span>/);
   const offer=html.slice(html.indexOf('<div class="offer">'),html.indexOf('<section class="how"'));
   assert.match(offer,/Apply Now<\/a>\s*<p class="terms-note">A \$99 deposit/);
   assert.match(offer,/purchased separately\.<\/span><\/p>\s*<p class="artist-note">Hair and makeup can be arranged with one of our incredible artists\.<\/p>/);
   const order = [
-    '</video>', 'id="what-to-expect"', 'show up confident.', 'You just have to show up.',
+    '</video>', 'id="what-to-expect"', 'show up confident,', 'you just have to <span>show up.',
     'floral-backdrop', '<span>What</span> <em>to Expect</em>', 'Your $499 session <em>is on us</em>',
     'class="terms-note"', 'class="artist-note"', 'id="how-title"'
   ].map(text=>html.lastIndexOf(text));

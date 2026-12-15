@@ -284,7 +284,7 @@ main{
 .expect{position:relative;isolation:isolate;background:var(--navy);outline:none;scroll-margin-top:-14px}
 .confidence,.floral{position:sticky;top:0}
 .confidence{
- display:grid;place-items:center;text-align:center;min-height:var(--screen);
+ overflow:hidden;display:grid;place-items:center;text-align:center;min-height:var(--screen);
  padding:clamp(40px,5svh,76px) 4vw;border-top:1px solid #f5be9480;
  background:radial-gradient(ellipse 64% 82% at 3% 12%,#71342644,transparent 80%),
  radial-gradient(ellipse 76% 76% at 96% 88%,#68392f42,transparent 84%),
@@ -292,8 +292,8 @@ main{
  box-shadow:0 -22px 60px #03071070;
 }
 .confidence p{
- position:relative;font:500 min(5vw,10svh,88px)/1.08 var(--serif);
- color:#fff6ec;letter-spacing:-.026em;text-wrap:balance;
+ position:relative;width:100%;font:500 min(10.85vw,11svh,116px)/1.04 var(--serif);
+ color:#fff6ec;letter-spacing:-.032em;
  --ornament:clamp(26px,5svh,56px);
 }
 .confidence p:before,.confidence p:after{content:"";position:absolute;left:50%;top:calc(-1 * var(--ornament))}
@@ -304,7 +304,19 @@ main{
 .confidence p:after{
  width:11px;height:11px;border:1px solid #ffbc90;transform:translate(-50%,-50%) rotate(45deg);
 }
-.confidence em,.price em{
+.confidence-lead span,.confidence strong,.confidence strong span{display:block}
+.confidence strong{margin-top:.52em;font:inherit}
+.confidence strong span{
+ color:#ffb989;font-size:1.58em;font-weight:600;line-height:.95;letter-spacing:-.048em;
+}
+@media(prefers-reduced-motion:no-preference){
+ /* The pinned screen has room for both phrases before the portrait begins rising. */
+ .opening-ready .floral{margin-top:var(--screen);margin-top:clamp(400px,100svh,1080px)}
+ .opening-ready .confidence p{display:grid;align-items:center}
+ .opening-ready .confidence-lead,.opening-ready .confidence strong{grid-area:1/1;margin:0}
+ .opening-ready .confidence strong{opacity:0}
+}
+.price em{
  display:block;color:#ffb989;letter-spacing:0;
  font:400 1.33em/1.13 'Great Vibes',cursive;margin-top:.18em;
 }
@@ -344,13 +356,7 @@ main{
  color:#f5bf98;font:500 clamp(23px,2vw,30px)/1.18 var(--serif);
 }
 .offer a.button{display:flex;width:fit-content;margin-inline:auto}
-@media(min-width:741px) and (max-width:1050px){
- .confidence p{font-size:5.25vw}
-}
 @media(max-width:740px){
- .confidence p{font-size:min(9.8vw,12svh,58px)}
- .confidence span{display:block}
- .confidence em{font-size:1.13em;margin-top:.36em}
  .floral img{object-position:49% 22%}
  #expect-title{grid-template-columns:38% 38%}
  #expect-title span{padding-bottom:1em}
