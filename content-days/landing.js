@@ -2,6 +2,7 @@
 (() => {
  const rail=document.querySelector('.walkthrough'),screen=rail.querySelector('.story-screen');
  const dialog=document.getElementById('apply'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const desktop=matchMedia('(min-width: 960px)');
  const hero=document.querySelector('.hero');
  const bullets=hero.querySelectorAll('.hero-list li');
  // Horizontal and vertical travel, rotation, start and finish for each part of the opening.
@@ -40,7 +41,7 @@
    if(video.paused && !video.currentTime && video.seekable.length)video.currentTime=.001;
   });
   button.onclick=()=>{
-   if(i!==active||Math.abs(pos-i)>.16){moveTo(i);return}
+   if(i!==active||Math.abs(Math.max(0,pos-lead)-i)>.16){moveTo(i+lead);return}
    if(video.paused){
     f.blocked=f.paused=false;f.manual=true;f.playing=true;play(f);
    }else{
@@ -49,14 +50,21 @@
   };
   return f;
  });
- const last=films.length-1;
- rail.style.setProperty('--travel',last);
+ const lastFilm=films.length-1;
+ // On wide screens the first film has a separate stop in the left column.
+ let lead=0,last=lastFilm;
+ const stepMetrics=new Map();
  const clamp=u=>Math.min(1,Math.max(0,u));
  const smooth=u=>u*u*(3-2*u);
  let active=-1,raf=0,timer=0,previousTime=0,lastScroll=scrollY,direction=0;
  let pos=0,filtered=0,destination=0,aligned=false,touching=false,travel=null,scheduled=0;
  let width=0,height=0,stride=0,frameHeight=0,frameWidth=0;
  function measure(){
+  const split=desktop.matches&&!reduced.matches?1:0;
+  if(split!==lead){interrupt();aligned=false}
+  lead=split;
+  last=lastFilm+lead;
+  rail.style.setProperty('--travel',last);
   const rect=screen.getBoundingClientRect();
   const frame=getComputedStyle(films[0].button);
   width=rect.width;height=rect.height;
@@ -64,6 +72,17 @@
   quotePhase=covered=null;
   frameHeight=parseFloat(frame.height);frameWidth=parseFloat(frame.width);
   stride=(rail.getBoundingClientRect().height-height)/last;
+  if(desktop.matches){
+   // Use the tallest list in each step to prevent its title moving between clips.
+   stepMetrics.clear();
+   for(const f of films){
+    const heading=f.heading;
+    const block=stepMetrics.get(heading)||{title:heading.offsetHeight,features:0};
+    block.features=Math.max(block.features,f.points.offsetHeight);
+    stepMetrics.set(heading,block);
+    f.listHeight=f.points.offsetHeight;
+   }
+  }
   hero.style.setProperty('--hero-height',hero.getBoundingClientRect().height+'px');
   previousOpening=null;
   queue();
@@ -98,15 +117,17 @@
    if(currentHeading)currentHeading.style.visibility='hidden';
    currentHeading=heading;
   }
-  const title=smooth(clamp(side*(mix-.5)/(side<0 ? .38 : .285)));
+  const fade=desktop.matches ? .18 : (side<0 ? .38 : .285);
+  const title=smooth(clamp(side*(mix-.5)/fade));
   heading.style.visibility=title?'visible':'hidden';
-  slide(heading,title,-side*Math.min(width*.16,108)*(1-title));
+  slide(heading,title,desktop.matches?0:-side*Math.min(width*.16,108)*(1-title));
  }
  function captions(f,mix,side){
   // Each reel has its own features, even when the step stays the same.
   const progress=side*(mix-.5);
-  const list=smooth(clamp(progress/(side<0 ? .285 : .38)));
-  const distance=side*Math.min(width*.16,108);
+  const fade=desktop.matches ? .18 : (side<0 ? .285 : .38);
+  const list=smooth(clamp(progress/fade));
+  const distance=desktop.matches?0:side*Math.min(width*.16,108);
   slide(f.points,list,distance*.75*(1-list));
   // Each successive line trails the first, including its icon.
   for(let j=1;j<f.rows.length;j++){
@@ -130,16 +151,20 @@
   }
  }
  function render(position,top){
-  const motion=!reduced.matches;
+  const motion=!reduced.matches,wide=desktop.matches;
   const opening=clamp(position+1);
-  const q=Math.max(0,position);
+  const q=Math.max(0,position-lead);
+  // The text moves outward before closing the vertical gap around the video.
+  const split=wide?(motion?clamp(position):1):0;
+  const across=smooth(clamp(split/.83)),together=smooth(clamp((split-.24)/.76));
+  const filmScale=1+.5*smooth(clamp((split-.40)/.60));
   scatter(motion?opening:0);
   const inView=(motion?opening>.04 && destination>-1:top<innerHeight) && top+height+stride*last>0;
   const canPlay=inView && !document.hidden && !dialog.open;
   const screenY=top>0?Math.max(0,top-(motion?stride:0)):Math.min(0,top+stride*last);
   const stageCenter=screenY+height*.4965;
-  const left=Math.min(Math.floor(q),last-1),right=left+1,u=q-left;
-  const phase=u*(.64+.36*u*(3-2*u));
+  const left=Math.min(Math.floor(q),lastFilm-1),right=left+1,u=q-left;
+  const phase=wide?u:u*(.64+.36*u*(3-2*u));
   const now=phase<.5?left:right;
   const refocus=active!==now&&films[active]?.button===document.activeElement;
   active=now;
@@ -151,9 +176,17 @@
   else if(films[left].heading!==films[right].heading)showStep(heading,mix,now===left?-1:1);
   else showStep(heading,1,1);
   const dx=Math.min(.434*width,.535*height);
+  const startY=(height+frameHeight)*.25;
+  const gap=Math.min(height*.045,42);
+  if(wide){
+   const block=stepMetrics.get(heading);
+   screen.style.setProperty('--copy-x',(across*width*.19).toFixed(2)+'px');
+   const endY=-(block.features+gap)*.5;
+   heading.style.setProperty('--copy-y',(-startY+(startY+endY)*together).toFixed(2)+'px');
+  }
   for(const f of films){
    const {i,node,button,video}=f;
-   const ahead=Math.abs(i-q)<1.48 || Math.abs(i-destination)<1.2;
+   const ahead=Math.abs(i-q)<1.48 || Math.abs(i+lead-destination)<1.2;
    if(ahead && (i===0||opening>.35) && top<innerHeight*1.6 && top+height+last*stride>-height*.5 && video.preload==='none'){
     video.preload='auto';
    }
@@ -169,7 +202,13 @@
    }
    if(live&&refocus)button.focus({preventScroll:true});
    const dist=(i===left?-1:1)*(1-weight);
-   const x=dist*dx,y=dist*height*.249;
+   const x=wide?-across*width*.235:dist*dx;
+   const y=wide?dist*height:dist*height*.249;
+   if(wide){
+    const block=stepMetrics.get(f.heading);
+    const endY=(block.title+gap+f.listHeight-block.features)*.5;
+    f.points.style.setProperty('--copy-y',(startY+(endY-startY)*together).toFixed(2)+'px');
+   }
    if(opening<1){
     // Grow this same video from one CSS pixel at viewport center into its normal frame.
     const grow=smooth(clamp((opening-.20)/.72));
@@ -179,12 +218,15 @@
     button.style.opacity=smooth(clamp((opening-.12)/.08));
     captions(f,intro,1);
    }else{
-    button.style.transform='translate3d(calc(-50% + '+x.toFixed(3)+'px),calc(-50% + '+y.toFixed(3)+'px),0) scale('+weight.toFixed(6)+')';
-    button.style.opacity=smooth(clamp(weight/.135)).toFixed(4);
+    // Keep the desktop column aligned and move the films only vertically.
+    const scale=wide?filmScale:weight;
+    button.style.transform='translate3d(calc(-50% + '+x.toFixed(3)+'px),calc(-50% + '+y.toFixed(3)+'px),0) scale('+scale.toFixed(6)+')';
+    button.style.opacity=wide?'1':smooth(clamp(weight/.135)).toFixed(4);
     captions(f,mix,i===left?-1:1);
    }
    const center=stageCenter+y;
-   const onscreen=center+frameHeight*weight*.5>0 && center-frameHeight*weight*.5<innerHeight;
+   const half=frameHeight*(wide?filmScale:weight)*.5;
+   const onscreen=center+half>0 && center-half<innerHeight;
    f.playing=canPlay && onscreen && !f.paused && (motion||f.manual);
    if(f.playing)play(f);
    else if(!video.paused)video.pause();
@@ -343,7 +385,7 @@
  function route(){
   measure();
   const m=location.hash.match(/^#reel-([1-9])$/);
-  if(m)jump(Number(m[1])-1);
+  if(m)jump(Number(m[1])-1+lead);
   else if(location.hash==='#opening'&&!reduced.matches){
    interrupt();
    window.scrollTo({top:0,behavior:'instant'});
@@ -357,8 +399,8 @@
    }
    scheduled=setTimeout(preview,850);
   }else if(location.hash==='#transition'){
-   jump(0);
-   scheduled=setTimeout(()=>moveTo(1,1550),850);
+   jump(lead);
+   scheduled=setTimeout(()=>moveTo(lead+1,1550),850);
   }else if(location.hash==='#floral'){
    // Only the review shortcut plays the reveal automatically. Normal scrolling stays native.
    const quote=last+height/stride;
@@ -438,9 +480,12 @@
     e.preventDefault();moveTo(direction>0?0:-1);return;
    }
   }
-  if(direction && films[active+direction]){
+  if(direction){
    const top=rail.getBoundingClientRect().top;
-   if(top<=2 && top+last*stride>=-2){e.preventDefault();moveTo(active+direction);return}
+   const next=(lead&&pos<.5?0:active+lead)+direction;
+   if(top<=2 && top+last*stride>=-2 && next>=0 && next<=last){
+    e.preventDefault();moveTo(next);return;
+   }
   }
   if(['Home','End','PageUp','PageDown','ArrowDown','ArrowUp',' '].includes(e.key))interrupt();
  });
@@ -451,6 +496,7 @@
  addEventListener('pageshow',measure);
  addEventListener('pagehide',()=>{interrupt();films.forEach(f=>f.video.pause())});
  document.addEventListener('visibilitychange',queue);
+ desktop.addEventListener('change',measure);
  reduced.addEventListener('change',()=>{interrupt();aligned=false;measure()});
  new MutationObserver(queue).observe(dialog,{attributes:true,attributeFilter:['open']});
  new ResizeObserver(measure).observe(rail);

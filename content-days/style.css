@@ -367,3 +367,37 @@ html:has(:is(#session-offer,#offer-apply,#how-title,#included-title):target){scr
  .confidence,.floral{position:relative}
  .confidence{min-height:65svh}
 }
+
+/* On desktop, the opening portrait grows centrally before the side-by-side view. */
+@media(min-width:960px){
+ .walkthrough{--height:min(50dvh,39vw,655px);--width:calc(var(--height) * 9 / 16)}
+ .story-window,.confidence,.offer{background:var(--navy);box-shadow:none}
+ .story-window:before,.story-window:after{content:none}
+ .story-screen{max-width:1320px}
+ .stage-film{box-shadow:none}
+ .stage-heading,.stage-points{
+  top:50%;left:50%;width:50%;height:auto;padding:0;
+  translate:calc(-50% + var(--copy-x,0px)) calc(-50% + var(--copy-y,0px));
+ }
+ .stage-heading{--copy-y:-37.5dvh;flex-wrap:nowrap}
+ .step-number{font-size:clamp(11px,min(1.08vw,1.7dvh),16px)}
+ .step-name{font-size:min(5.1vw,6.4dvh,82px)}
+ .step-name em{display:block;font-size:1.25em;margin-left:0;padding-inline:.2em}
+ .stage-points{
+  --copy-y:37.5dvh;width:44%;
+  font-size:clamp(14px,min(1.75vw,2.32dvh),24px);
+  row-gap:min(1.55dvh,18px);grid-template-columns:minmax(0,max-content);
+ }
+ .stage-points li{gap:.8em}
+ .stage-points.album-copy{max-width:none;grid-template-columns:minmax(0,21em)}
+}
+@media(min-width:741px){
+ .included{padding-bottom:clamp(24px,3vw,44px)}
+ .included-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:36px 0}
+ .included-grid>div,.included-grid>div:last-child{
+  flex:0 0 25%;max-width:none;padding:0 16px;grid-column:auto;
+ }
+ .included-grid span{font-size:25px;line-height:1;margin-bottom:14px}
+ .included-grid p{line-height:1.45;text-wrap:balance}
+ .included+.faq{padding-top:clamp(40px,4vw,64px)}
+}
