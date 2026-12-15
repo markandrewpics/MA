@@ -21,8 +21,9 @@
  let previousOpening=null;
  rail.closest('main').classList.add('opening-ready');
  const floral=document.querySelector('.floral'),portrait=floral.querySelector('img');
+ const confidence=document.querySelector('.confidence p');
  const words=floral.querySelectorAll('#expect-title > *');
- let reveal=null;
+ let reveal=null,covered=null;
  const films=Array.from(screen.querySelectorAll('.scene'),(node,i)=>{
   const video=node.querySelector('video'),button=node.querySelector('button');
   const points=node.querySelector('.stage-points');
@@ -181,8 +182,16 @@
   const rect=floral.getBoundingClientRect();
   // Start the portrait during the last few reels, before it scrolls into view.
   if(rect.top<height*3.25 && portrait.loading==='lazy')portrait.loading='eager';
+  // Center the quote in the space above the rising portrait, then let it fade away.
+  const rise=reduced.matches?0:clamp((height-rect.top)/height);
+  if(covered!==rise){
+   covered=rise;
+   const scale=1-.23*smooth(clamp(rise/.72));
+   confidence.style.transform=rise?'translate3d(0,'+(-height*rise*.48)+'px,0) scale('+scale+')':'';
+   confidence.style.opacity=1-smooth(clamp((rise-.59)/.21));
+  }
   const shown=(height-rect.top)/rect.height;
-  const target=reduced.matches?1:smooth(clamp((shown-.315)/.53));
+  const target=reduced.matches?1:clamp(shown/1.04);
   if(reveal===target)return;
   if(reveal===null||reduced.matches||shown<0||shown>1.25||Math.abs(target-reveal)<.0003){
    reveal=target;
@@ -190,10 +199,13 @@
    reveal+=(target-reveal)*(1-Math.exp(-dt/58));
    queue();
   }
-  const remaining=1-reveal;
-  portrait.style.transform=remaining?'translate3d(0,'+(-2.6*remaining)+'%,0) scale('+(1+.08*remaining)+')':'none';
+  // Let the portrait settle before the two halves of the heading come in.
+  const zoom=1-smooth(clamp(reveal/.70));
+  portrait.style.transform=zoom?'translate3d(0,'+(-2.6*zoom)+'%,0) scale('+(1+.08*zoom)+')':'none';
+  const title=smooth(clamp((reveal-.71)/.29));
+  const remaining=1-title;
   words.forEach((word,i)=>{
-   word.style.opacity=smooth(clamp(reveal*1.45)).toFixed(4);
+   word.style.opacity=smooth(clamp(title*1.45)).toFixed(4);
    const from=(i===0?-1:1)*remaining*(12+44*remaining);
    word.style.transform=remaining?'translate3d('+from+'%,0,0) scale('+(1-.56*remaining)+')':'none';
   });
@@ -296,13 +308,22 @@
     const preview=scheduled;
     try{await portrait.decode()}catch{ /* Keep the page usable if the image is unavailable. */ }
     if(preview!==scheduled)return;
-    moveTo(quote,2050,()=>{
-     scheduled=setTimeout(()=>{
-      const visiblePhoto=Math.min(height*.61,floral.offsetHeight*.92);
-      const offset=floral.offsetTop+floral.offsetHeight+height-visiblePhoto;
-      moveTo(last+offset/stride,2200);
-     },1400);
-    });
+    const photo=floral.offsetHeight;
+    const visiblePhoto=Math.min(height*.61,photo*.92);
+    // Offsets past the quote, travel time, then reading time for this preview only.
+    const steps=[
+     [0,1800,1900],
+     [photo*.735,1520,660],
+     [photo*1.05,1000,750],
+     [photo+height-visiblePhoto,1450,0]
+    ];
+    function advance(){
+     const [offset,duration,hold]=steps.shift();
+     moveTo(quote+offset/stride,duration,()=>{
+      if(steps.length)scheduled=setTimeout(advance,hold);
+     });
+    }
+    advance();
    },700);
   }
  }

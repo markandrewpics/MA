@@ -31,17 +31,21 @@ test('the preview has the six-step application and nine inline reels with site a
   }
 });
 
-test('the same-day reveal leads to the floral portrait, offer and relocated gallery', () => {
+test('the confidence quote, floral portrait and $499 offer lead straight into How it works', () => {
   const hero = html.match(/<ul class="hero-list">([\s\S]*?)<\/ul>/)[1];
   assert.match(hero, /See your edited pictures the same day they’re taken\./);
   assert.doesNotMatch(hero, /deposit/i);
   assert.match(html, /class="deposit-fine">A \$99 deposit holds your date/);
   assert.doesNotMatch(html, /Picture yourself here|Be (a )?part of the story|have to arrive knowing/i);
   assert.match(html, /href="#what-to-expect" class="skip-stage"/);
+  assert.doesNotMatch(html, /your-turn|application-gallery|Your Turn|You bring yourself/i);
+  const offer=html.slice(html.indexOf('<div class="offer">'),html.indexOf('<section class="how"'));
+  assert.match(offer,/Apply Now<\/a>\s*<p class="terms-note">A \$99 deposit/);
+  assert.match(offer,/purchased separately\.<\/span><\/p>\s*<p class="artist-note">Hair and makeup can be arranged with one of our incredible artists\.<\/p>/);
   const order = [
-    '</video>', 'id="what-to-expect"', 'show up confident,', 'you just have to show up.',
+    '</video>', 'id="what-to-expect"', 'show up confident.', 'You just have to show up.',
     'floral-backdrop', '<span>What</span> <em>to Expect</em>', 'Your $499 session <em>is on us</em>',
-    'id="your-turn"', 'class="application-gallery"', 'id="how-title"'
+    'class="terms-note"', 'class="artist-note"', 'id="how-title"'
   ].map(text=>html.lastIndexOf(text));
   assert.ok(order.every((n,i)=>n>=0 && (i===0 || n>order[i-1])));
 });
