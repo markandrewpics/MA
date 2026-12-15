@@ -6,7 +6,10 @@ const {join} = require('node:path');
 const site = join(__dirname, '..');
 const preview = name => readFileSync(join(site, 'content-days-test', name), 'utf8');
 const html = preview('index.html');
-const script = preview('landing.js');
+const application = preview('application.js');
+const script = preview('landing.js') + application;
+const simple = name => readFileSync(join(site, 'content-days-simple', name), 'utf8');
+const plain = simple('index.html');
 
 test('the First Look test page is unlisted and keeps all answers in the browser', () => {
   assert.match(html, /name="robots" content="noindex,nofollow"/);
@@ -16,7 +19,7 @@ test('the First Look test page is unlisted and keeps all answers in the browser'
   assert.match(script, /form\.addEventListener\('submit', e => \{\s*e\.preventDefault\(\)/);
   assert.match(script, /form\.reset\(\)/);
   assert.doesNotMatch(html+script, /<iframe|engagement\.js|<form[^>]+action=|\/api\/|fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|document\.cookie|disruptormarketing/i);
-  assert.deepEqual([...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m=>m[1]), ['/content-days-test/landing.js']);
+  assert.deepEqual([...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m=>m[1]), ['/content-days-test/landing.js','/content-days-test/application.js']);
 });
 
 test('the preview has the six-step application and nine inline reels with site assets', () => {
@@ -74,4 +77,32 @@ test('applicants can read how selection works and what the shoot includes', () =
   assert.doesNotMatch(selection,/red-lace-lingerie-kneeling/);
   assert.match(html, /id="included-title">Here's what's included <span>with your photo shoot\.<\/span><\/h2>\s*<div class="included-grid">/);
   assert.doesNotMatch(html, /How it works|The experience includes|what we’ll put together for you/i);
+});
+
+test('both test links use the same offer, application, nine films and feature copy', () => {
+  const beforeGuide = page => page.slice(page.indexOf('<body>'), page.indexOf('</dialog>'));
+  const afterGuide = page => page.slice(page.indexOf('<section class="expect"'));
+  assert.equal(beforeGuide(plain),beforeGuide(html));
+  assert.equal(afterGuide(plain),afterGuide(html));
+  const get = (page,pattern) => [...page.matchAll(pattern)].map(m=>m[1]);
+  for (const pattern of [/src="([^"]+\.mp4)"/g, /<ul class="(?:clip|stage)-points">(.+?)<\/ul>/g, /class="(?:guide|step)-name">(.+?)<\/span>/g]) {
+    assert.deepEqual(get(plain, pattern),get(html, pattern));
+  }
+  assert.deepEqual(plain.split('<section class="guide-step ').slice(1).map(part=>(part.match(/<video /g)||[]).length),[1,6,1,1]);
+  assert.deepEqual(get(plain,/<script src="([^"]+)"/g),['/content-days-simple/reels.js','/content-days-test/application.js']);
+  assert.match(plain,/name="robots" content="noindex,nofollow"/);
+  assert.match(plain,/form-action 'none'[^>]*connect-src 'none'/);
+  assert.doesNotMatch(plain+simple('reels.js'), /<iframe|fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|document\.cookie|\/api\//i);
+});
+
+test('scroll-only preview loads stills, has manual video controls and leaves scrolling to the browser', () => {
+  assert.equal((plain.match(/<video playsinline controls preload="none" poster=/g)||[]).length,9);
+  assert.doesNotMatch(plain, /<video[^>]*(?:autoplay|loop|aria-hidden)|story-window|opening-ready|landing\.js/);
+  assert.doesNotMatch(simple('reels.js'),/requestAnimationFrame|scrollTo|preventDefault|touchmove|setInterval|autoplay/);
+  assert.match(simple('simple.css'),/scroll-behavior:auto/);
+  for (const [,url] of plain.matchAll(/(?:src|srcset|poster|href)="([^"#][^"]*)"/g)) {
+    if (url === 'data:,') continue;
+    assert.match(url, /^\/(?!\/)/);
+    assert.ok(existsSync(join(site,url)),url);
+  }
 });
