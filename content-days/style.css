@@ -31,27 +31,34 @@
 .hero .hero-apply{width:min(100%,345px);gap:15px;margin-top:26px;font:700 19px/1.2 var(--body);letter-spacing:.075em;min-height:56px}
 .hero-apply:focus-visible{outline-color:var(--cream)}
 .application{padding-block:14px 32px}
-.application-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(24px,4vw,54px);align-items:start}
-#apply{min-width:0}
-/* The native embed briefly moves the iframe out of flow while measuring it. */
-.native-application:has(> iframe[style*="visibility: hidden"]){min-height:100svh}
-.native-application:has(> iframe[style*="visibility: hidden"]):before{
- content:"Loading application…";display:block;text-align:center;padding:32px 0 8px;
-}
-.native-application:has(> iframe[style*="visibility: hidden"]) .required-note{
- animation:show-form-link 0s 2s backwards;
-}
-@keyframes show-form-link{from{visibility:hidden}to{visibility:visible}}
-.native-application iframe{display:block}
-.native-application .required-note{margin:14px 0 0;text-align:center;color:var(--muted);font-size:15px}
+html:has(#apply[open]){overflow:hidden;scrollbar-gutter:stable}
+#apply{width:min(570px,calc(100% - 24px));max-width:100%;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid #665044;border-radius:17px;box-shadow:0 22px 95px #0009;background:var(--navy);color:var(--cream);overscroll-behavior:contain}
+#apply::backdrop{background:rgb(3 7 15 / .79);backdrop-filter:blur(5px)}
+.application-bar{position:sticky;z-index:1;top:0;display:flex;align-items:center;justify-content:space-between;padding:12px 20px 6px;background:var(--navy)}
+.application-bar img{width:86px;height:auto}
+.application-bar span{font:600 25px/1 var(--serif);letter-spacing:-.02em}
+.application-bar em{color:var(--peach)}
+.application-bar button{display:grid;place-items:center;background:none;border:1px solid #526078;color:var(--cream);border-radius:50%;width:42px;height:42px}
+.application-bar button:hover{background:#253047}
+.native-application{position:relative;min-height:160px}
+.native-application iframe{display:block;width:100%;max-height:calc(100dvh - 112px);min-height:152px}
+.native-application .form-loading{position:absolute;inset:32px 0 auto;text-align:center;font-size:17px;pointer-events:none}
+.native-application .required-note{padding:14px;text-align:center;color:var(--muted);font-size:15px}
 .required-note a{color:var(--peach);text-underline-offset:.2em}
+@media(max-width:520px){
+ #apply{max-height:calc(100dvh - 16px);width:calc(100% - 16px)}
+ .application-bar{padding:9px 12px 5px}
+ .application-bar img{width:69px}
+ .application-bar span{font-size:clamp(18px,5.4vw,23px)}
+ .native-application iframe{max-height:calc(100dvh - 78px)}
+}
 .application-story{padding-top:20px;text-align:center}
 .application-story .script{margin-bottom:14px}
 .application-story h3{font-size:clamp(27px,2.6vw,34px);text-wrap:balance}
 .application-story p{max-width:450px;margin-inline:auto;text-wrap:pretty}
-.application-gallery{display:grid;gap:24px;padding-top:32px}
-.application-gallery img{width:100%;height:auto}
-.application-gallery img:nth-child(3),.application-gallery img:nth-child(4){aspect-ratio:3/2;object-fit:cover;object-position:center 30%}
+.application-gallery{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;padding-top:32px}
+.application-gallery img{width:100%;height:auto;grid-column:span 2;aspect-ratio:3/2;object-fit:cover;object-position:center 30%}
+.application-gallery img:nth-child(-n+2){grid-column:span 3}
 @media(max-width:900px){
  .hero-inner{width:calc(100% - 48px)}
  .hero-photo{left:28%}
@@ -74,10 +81,9 @@
  .hero-intro{font-size:clamp(17px,4.6vw,20px);line-height:1.35;margin-top:16px;max-width:430px}
  .hero .hero-apply{margin-top:20px;width:min(100%,390px);min-height:54px}
  .application.wrap{width:calc(100% - 24px);padding:0 0 16px}
- .application-grid{grid-template-columns:minmax(0,1fr);gap:25px}
  .application-story{padding:8px}
  .application-gallery{grid-template-columns:1fr 1fr;gap:12px;padding-top:24px}
- .application-gallery img{aspect-ratio:3/2;object-fit:cover}
+ .application-gallery img:nth-child(-n+2){grid-column:span 1}
  .application-gallery img:nth-child(n+3){display:none}
 }
 @media(max-width:540px) and (max-height:600px){

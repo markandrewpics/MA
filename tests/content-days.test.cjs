@@ -17,17 +17,34 @@ test('First Look Sessions opens with a non-linked logo and a direct application 
  assert.equal((page.match(/id="apply"/g) || []).length, 1);
 });
 
-test('the only application is masked and precedes the gallery and behind-the-scenes reels', () => {
+test('all calls to action use one masked native dialog and preserve the form receipt', () => {
  const form = page.indexOf('<iframe');
  assert.ok(page.indexOf('>Apply Now') < page.indexOf('id="apply"'));
  assert.ok(page.indexOf('id="apply"') < form);
  assert.ok(form < page.indexOf('class="application-gallery"'));
  assert.ok(form < page.indexOf('id="bts-reels"'));
  assert.equal((page.match(/<iframe\b/g) || []).length, 1);
- assert.match(page, /data-clarity-mask="true">\s*<iframe src="https:\/\/link\.disruptormarketing\.io\/widget\/form\/jT2zQKCHCvFvNbdhFY3U"/);
+ assert.match(page, /<dialog id="apply"[^>]*data-clarity-mask="true">[\s\S]*?<iframe src="https:\/\/link\.disruptormarketing\.io\/widget\/form\/jT2zQKCHCvFvNbdhFY3U"/);
  assert.match(page, /data-consent-version="2026-12-11-native-v4"/);
  assert.match(page, /src="https:\/\/link\.disruptormarketing\.io\/js\/form_embed\.js"/);
  assert.match(page, /src="\/american-beauty\/engagement\.js"/);
+});
+
+test('the popup and embedded form exchange only navigation events', () => {
+ const launcher = readFileSync(join(__dirname,'../content-days/application.js'),'utf8');
+ const steps = readFileSync(join(__dirname,'../content-days/native-steps.js'),'utf8');
+ assert.equal((page.match(/href="#apply"/g) || []).length, 8);
+ assert.match(launcher, /dialog\.showModal\(\)/);
+ assert.match(launcher, /e\.origin !== origin .*e\.source !== application\(\)\?\.contentWindow/);
+ assert.match(steps, /parent\.postMessage\(\{type\}, origin\)/);
+ assert.doesNotMatch(steps, /fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|\.checked\s*=[^=]/);
+ assert.match(steps, /items:\[first,last,email,age,permission\]/);
+ assert.match(steps, /items:\[phone,submit/);
+ assert.match(steps, /within 24 hours/);
+ assert.match(steps, /Are you still interested\?/);
+ assert.match(steps, /if \(!age\.querySelector\('input:checked'\)\)/);
+ assert.match(steps, /if \(!permission\.querySelector\('input:checked'\)\)/);
+ assert.match(steps, /if \(step !== 5 \|\| !steps\.every/);
 });
 
 const input = {offerVersion:core.OFFER_VERSION,firstName:'Application',lastName:'Test',email:'application@example.invalid',phone:'202-555-0199',birthday:'1990-01-01',sharing:'maybe',concerns:['other'],reason:'Verification only.',adult:true,agreement:true,contactConsent:true,captureId:'5ab125cd-960b-47cd-aa9b-3517108eb1ae'};
