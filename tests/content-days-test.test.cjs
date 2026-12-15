@@ -43,7 +43,7 @@ test('the nine reels share four headings, with six clips in The Photoshoot', () 
   assert.match(scenes[7][2], /Seeing the photographs for the first time/);
 });
 
-test('the confidence quote, floral portrait and $499 offer lead straight into How it works', () => {
+test('the confidence quote, floral portrait and $499 offer lead straight into applicant selection', () => {
   const hero = html.match(/<ul class="hero-list">([\s\S]*?)<\/ul>/)[1];
   assert.match(hero, /See the pictures we created that day\./);
   assert.match(html, /<p>See the artwork we created, same day of the photo shoot<\/p>/);
@@ -57,12 +57,21 @@ test('the confidence quote, floral portrait and $499 offer lead straight into Ho
   assert.equal(quote.replace(/<[^>]+>/g,''), 'You don’t have to show up confident, you just have to show up.');
   assert.match(quote, /<span>You don’t have to<\/span> <span>show up confident,<\/span>/);
   const offer=html.slice(html.indexOf('<div class="offer">'),html.indexOf('<section class="how"'));
-  assert.match(offer,/Apply Now<\/a>\s*<p class="terms-note">A \$99 deposit/);
-  assert.match(offer,/purchased separately\.<\/span><\/p>\s*<p class="artist-note">Hair and makeup can be arranged with one of our incredible artists\.<\/p>/);
+  assert.doesNotMatch(offer,/laughing between poses|purchased separately/i);
+  assert.match(offer,/Apply Now<\/a>\s*<p class="terms-note">A \$99 deposit secures your date and goes toward any images you purchase\.<\/p>\s*<p class="artist-note">Hair and makeup can be arranged with one of our incredible artists\.<\/p>\s*<\/div>/);
   const order = [
     '</video>', 'id="what-to-expect"', 'show up confident,', 'you just have to <span>show up.',
     'floral-backdrop', '<span>What</span> <em>to Expect</em>', 'Your $499 session <em>is on us</em>',
     'class="terms-note"', 'class="artist-note"', 'id="how-title"'
   ].map(text=>html.lastIndexOf(text));
   assert.ok(order.every((n,i)=>n>=0 && (i===0 || n>order[i-1])));
+});
+
+test('applicants can read how selection works and what the shoot includes', () => {
+  const selection=html.match(/<section class="how"[^>]*>([\s\S]*?)<\/section>/)[1];
+  const content=selection.replace(/<[^>]+>/g,'').trim().replace(/\s+/g,' ');
+  assert.equal(content, "How We Are Selecting Applicants Tell us a little bit about yourself. There's no payment to apply. If your entry looks like a good fit, we'll let you know within 24 hours of your entry and arrange a phone consultation to go over all the details: collection pricing, your comfort level for behind the scenes, and available dates. If you decide to book, your $99 deposit will secure your date. You approve all images and footage before we share it. Apply Now");
+  assert.doesNotMatch(selection,/red-lace-lingerie-kneeling/);
+  assert.match(html, /id="included-title">Here's what's included <span>with your photo shoot\.<\/span><\/h2>\s*<div class="included-grid">/);
+  assert.doesNotMatch(html, /How it works|The experience includes|what we’ll put together for you/i);
 });
