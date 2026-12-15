@@ -209,8 +209,9 @@ main{
 .story-window:before{background:radial-gradient(ellipse at center,#bf714121,transparent 70%);max-width:calc(var(--width) * 2.4);margin:auto;z-index:-1}
 .story-window:after{background:linear-gradient(0deg,#0c1322,transparent 12%,transparent 90%,#0c1322);z-index:-1}
 .story-screen{position:relative;width:100%;height:100%;margin:auto;max-width:1650px;isolation:isolate}
-.scene{position:absolute;inset:0;pointer-events:none;visibility:hidden}
-.scene:first-child{visibility:visible}
+.scene{position:absolute;inset:0}
+.scene,.stage-heading{pointer-events:none;visibility:hidden}
+.scene:first-of-type,.stage-heading:first-of-type{visibility:visible}
 .stage-heading,.stage-points{position:absolute;top:0;left:0;width:100%;margin:0;padding:0;will-change:transform,opacity}
 .stage-heading{
  height:calc(49.65% - var(--height) * .5);

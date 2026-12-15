@@ -31,6 +31,18 @@ test('the preview has the six-step application and nine inline reels with site a
   }
 });
 
+test('the nine reels share four headings, with six clips in The Photoshoot', () => {
+  const titles = [...html.matchAll(/<h2 class="stage-heading" id="step-(\d)">(.+?)<\/h2>/g)];
+  assert.deepEqual(titles.map(([,id,heading])=>[id,heading.replace(/<[^>]+>/g,' ').trim().replace(/\s+/g,' ')]), [
+    ['1','Step 01 Planning the Photoshoot'], ['2','Step 02 The Photoshoot'],
+    ['3','Step 03 Your same-day Reveal'], ['4','Step 04 Your Album']
+  ]);
+  const scenes = [...html.matchAll(/<article class="scene" data-step="(\d)"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.deepEqual(scenes.map(([,step])=>step), ['1','2','2','2','2','2','2','3','4']);
+  assert.match(scenes[6][2], /From the studio to a finished photograph/);
+  assert.match(scenes[7][2], /Seeing the photographs for the first time/);
+});
+
 test('the confidence quote, floral portrait and $499 offer lead straight into How it works', () => {
   const hero = html.match(/<ul class="hero-list">([\s\S]*?)<\/ul>/)[1];
   assert.match(hero, /See your edited pictures the same day they’re taken\./);

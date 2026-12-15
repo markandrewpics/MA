@@ -27,7 +27,7 @@
  const films=Array.from(screen.querySelectorAll('.scene'),(node,i)=>{
   const video=node.querySelector('video'),button=node.querySelector('button');
   const points=node.querySelector('.stage-points');
-  const f={i,node,video,button,heading:node.querySelector('.stage-heading'),points,rows:Array.from(points.children),
+  const f={i,node,video,button,heading:document.getElementById('step-'+node.dataset.step),points,rows:Array.from(points.children),
    blocked:false,paused:false,manual:false,playing:false,pending:false,visible:null,live:null};
   video.defaultMuted=video.muted=true;
   video.controls=false;
@@ -86,14 +86,22 @@
   node.style.opacity=opacity.toFixed(4);
   node.style.transform=x===0?'none':'translate3d('+x.toFixed(2)+'px,0,0)';
  }
+ // Keep one heading on screen across all the reels that belong to a step.
+ let currentHeading=films[0].heading;
+ function showStep(heading,mix,side){
+  if(heading!==currentHeading){
+   if(currentHeading)currentHeading.style.visibility='hidden';
+   currentHeading=heading;
+  }
+  const title=smooth(clamp(side*(mix-.5)/(side<0 ? .38 : .285)));
+  heading.style.visibility=title?'visible':'hidden';
+  slide(heading,title,-side*Math.min(width*.16,108)*(1-title));
+ }
  function captions(f,mix,side){
-  // Use the same scroll position as the films so reversing a swipe reverses the text.
-  // The title leads the list. Both switch at equal film sizes to keep each pair together.
+  // Each reel has its own features, even when the step stays the same.
   const progress=side*(mix-.5);
-  const title=smooth(clamp(progress/(side<0 ? .38 : .285)));
   const list=smooth(clamp(progress/(side<0 ? .285 : .38)));
   const distance=side*Math.min(width*.16,108);
-  slide(f.heading,title,-distance*(1-title));
   slide(f.points,list,distance*.75*(1-list));
   // Each successive line trails the first, including its icon.
   for(let j=1;j<f.rows.length;j++){
@@ -132,6 +140,11 @@
   active=now;
   // Complementary weights. Both clips move every frame all the way to the endpoints.
   const mix=motion?phase:Number(now===right);
+  const intro=.5+.5*clamp((opening-.53)/.47);
+  const heading=films[now].heading;
+  if(opening<1)showStep(heading,intro,1);
+  else if(films[left].heading!==films[right].heading)showStep(heading,mix,now===left?-1:1);
+  else showStep(heading,1,1);
   const dx=Math.min(.434*width,.535*height);
   for(const f of films){
    const {i,node,button,video}=f;
@@ -159,7 +172,7 @@
     const centerOffset=height*.0035*(1-grow);
     button.style.transform='translate3d(-50%,calc(-50% + '+centerOffset+'px),0) scale('+sx+','+sy+')';
     button.style.opacity=smooth(clamp((opening-.12)/.08));
-    captions(f,.5+.5*clamp((opening-.53)/.47),1);
+    captions(f,intro,1);
    }else{
     button.style.transform='translate3d(calc(-50% + '+x.toFixed(3)+'px),calc(-50% + '+y.toFixed(3)+'px),0) scale('+weight.toFixed(6)+')';
     button.style.opacity=smooth(clamp(weight/.135)).toFixed(4);
