@@ -95,6 +95,12 @@ test('selected work keeps its photography, guide and media on markandrew.ai',()=
  assert.equal(portraits.length,16);
  assert.equal(new Set(portraits).size,16);
  assert.doesNotMatch(gallery,/<figcaption/);
+ const mainPhotos=landing.match(/<section class="photos" id="photography">([\s\S]*?)<\/section>/)[1];
+ const mainTiles=[...mainPhotos.matchAll(/<img [^>]+src="([^"]+\.webp)"/g)].map(m=>m[1]);
+ assert.deepEqual(mainTiles,portraits);
+ assert.equal(mainPhotos.match(/class="mosaic-row /g).length,5);
+ assert.doesNotMatch(mainPhotos,/View all|<figcaption|href="\/selected-work\/photography|<button/i);
+ assert.match(landing,/<dialog aria-label="Photograph viewer">/);
  assert.doesNotMatch(landing,/<details|How I would handle each responsibility|How I would do the job|Get the two-page kit|22 short|46 pieces|A styling question became|25-hour/);
  assert.match(landing,/50\+ short-form posts/);
  assert.match(landing,/26 short-form Reels/);
