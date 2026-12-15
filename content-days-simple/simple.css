@@ -60,12 +60,13 @@ html{scroll-behavior:auto}
  }
  .single-reel figcaption{grid-column:2;grid-row:2;justify-self:start}
  .single-reel .guide-name em{display:block}
+ .single-reel .album-copy{font-size:clamp(18px,1.55vw,22px);text-align:left;text-wrap:pretty}
  .single-reel .clip-points{font-size:clamp(18px,1.7vw,22px)}
 }
 @media(max-width:965px){
- .reel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .reel-grid{column-gap:24px}
 }
-@media(max-width:620px){
+@media(max-width:760px){
  .guide-step{row-gap:28px}
  .reel-grid{grid-template-columns:1fr}
  .reel-grid figcaption{width:auto}

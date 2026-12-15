@@ -38,7 +38,7 @@ test('the nine reels share four headings, with six clips in The Photoshoot', () 
   const titles = [...html.matchAll(/<h2 class="stage-heading" id="step-(\d)">(.+?)<\/h2>/g)];
   assert.deepEqual(titles.map(([,id,heading])=>[id,heading.replace(/<[^>]+>/g,' ').trim().replace(/\s+/g,' ')]), [
     ['1','Step 01 Planning the Photoshoot'], ['2','Step 02 The Photoshoot'],
-    ['3','Step 03 Your same-day Reveal'], ['4','Step 04 Your Album']
+    ['3','Step 03 Your same-day Reveal'], ['4','Step 04 · Optional Your Album']
   ]);
   const scenes = [...html.matchAll(/<article class="scene" data-step="(\d)"[^>]*>([\s\S]*?)<\/article>/g)];
   assert.deepEqual(scenes.map(([,step])=>step), ['1','2','2','2','2','2','2','3','4']);
@@ -79,16 +79,23 @@ test('applicants can read how selection works and what the shoot includes', () =
   assert.doesNotMatch(html, /How it works|The experience includes|what we’ll put together for you/i);
 });
 
-test('both test links use the same offer, application, nine films and feature copy', () => {
+test('both test links use the same offer and application, with a shorter scroll-only walkthrough', () => {
   const beforeGuide = page => page.slice(page.indexOf('<body>'), page.indexOf('</dialog>'));
   const afterGuide = page => page.slice(page.indexOf('<section class="expect"'));
   assert.equal(beforeGuide(plain),beforeGuide(html));
   assert.equal(afterGuide(plain),afterGuide(html));
   const get = (page,pattern) => [...page.matchAll(pattern)].map(m=>m[1]);
-  for (const pattern of [/src="([^"]+\.mp4)"/g, /<ul class="(?:clip|stage)-points">(.+?)<\/ul>/g, /class="(?:guide|step)-name">(.+?)<\/span>/g]) {
-    assert.deepEqual(get(plain, pattern),get(html, pattern));
+  const headings = /class="(?:guide|step)-name">(.+?)<\/span>/g;
+  assert.deepEqual(get(plain,headings),get(html,headings));
+  // The first reel is planning. Keep Photoshoot clips 1, 3 and 6, then the reveal and album.
+  const subset = [0,1,3,6,7,8];
+  for (const pattern of [/src="([^"]+\.mp4)"/g, /class="(?:(?:clip|stage)-points|(?:stage-points )?album-copy)">(.+?)<\/(?:p|ul)>/g]) {
+    const all = get(html,pattern);
+    const scrollOnly = get(plain,pattern);
+    assert.equal(all.length,9);
+    assert.deepEqual(scrollOnly,subset.map(i=>all[i]));
   }
-  assert.deepEqual(plain.split('<section class="guide-step ').slice(1).map(part=>(part.match(/<video /g)||[]).length),[1,6,1,1]);
+  assert.deepEqual(plain.split('<section class="guide-step ').slice(1).map(part=>(part.match(/<video /g)||[]).length),[1,3,1,1]);
   assert.deepEqual(get(plain,/<script src="([^"]+)"/g),['/content-days-simple/reels.js','/content-days-test/application.js']);
   assert.match(plain,/name="robots" content="noindex,nofollow"/);
   assert.match(plain,/form-action 'none'[^>]*connect-src 'none'/);
@@ -96,7 +103,7 @@ test('both test links use the same offer, application, nine films and feature co
 });
 
 test('scroll-only preview loads stills, has manual video controls and leaves scrolling to the browser', () => {
-  assert.equal((plain.match(/<video playsinline controls preload="none" poster=/g)||[]).length,9);
+  assert.equal((plain.match(/<video playsinline controls preload="none" poster=/g)||[]).length,6);
   assert.doesNotMatch(plain, /<video[^>]*(?:autoplay|loop|aria-hidden)|story-window|opening-ready|landing\.js/);
   assert.doesNotMatch(simple('reels.js'),/requestAnimationFrame|scrollTo|preventDefault|touchmove|setInterval|autoplay/);
   assert.match(simple('simple.css'),/scroll-behavior:auto/);
@@ -104,5 +111,14 @@ test('scroll-only preview loads stills, has manual video controls and leaves scr
     if (url === 'data:,') continue;
     assert.match(url, /^\/(?!\/)/);
     assert.ok(existsSync(join(site,url)),url);
+  }
+});
+
+test('both album sections describe an optional purchase from Portugal', () => {
+  for (const page of [html, plain]) {
+    assert.match(page,/id="step-4"><span class="step-number">Step 04 · Optional<\/span>/);
+    const copy = page.match(/<p class="(?:stage-points )?album-copy">(.+?)<\/p>/)[1];
+    assert.equal(copy.replace(/<[^>]+>/g,''), "Love your pictures? There's no better way to hold on to these than in one of our handcrafted albums from Portugal. Albums are sold separately.");
+    assert.doesNotMatch(page,/Your favorite portraits|A gift for you or someone special/);
   }
 });
