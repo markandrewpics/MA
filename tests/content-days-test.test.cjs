@@ -95,17 +95,23 @@ test('both test links use the same offer and application, with a shorter scroll-
     assert.equal(all.length,9);
     assert.deepEqual(scrollOnly,subset.map(i=>all[i]));
   }
-  assert.deepEqual(plain.split('<section class="guide-step ').slice(1).map(part=>(part.match(/<video /g)||[]).length),[1,3,1,1]);
+  assert.deepEqual(plain.split('<section class="guide-step"').slice(1).map(part=>(part.match(/<video /g)||[]).length),[1,3,1,1]);
   assert.deepEqual(get(plain,/<script src="([^"]+)"/g),['/content-days-simple/reels.js','/content-days-test/application.js']);
   assert.match(plain,/name="robots" content="noindex,nofollow"/);
   assert.match(plain,/form-action 'none'[^>]*connect-src 'none'/);
   assert.doesNotMatch(plain+simple('reels.js'), /<iframe|fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|document\.cookie|\/api\//i);
 });
 
-test('scroll-only preview loads stills, has manual video controls and leaves scrolling to the browser', () => {
-  assert.equal((plain.match(/<video playsinline controls preload="none" poster=/g)||[]).length,6);
-  assert.doesNotMatch(plain, /<video[^>]*(?:autoplay|loop|aria-hidden)|story-window|opening-ready|landing\.js/);
-  assert.doesNotMatch(simple('reels.js'),/requestAnimationFrame|scrollTo|preventDefault|touchmove|setInterval|autoplay/);
+test('scroll-only preview plays muted clips individually and leaves scrolling to the browser', () => {
+  assert.equal((plain.match(/<video muted playsinline loop controls preload="none" poster=/g)||[]).length,6);
+  assert.doesNotMatch(plain, /<video[^>]*(?:autoplay|aria-hidden)|story-window|opening-ready|landing\.js/);
+  const reels = simple('reels.js');
+  assert.doesNotMatch(reels,/scrollTo|preventDefault|touchmove|setInterval/);
+  assert.match(reels,/active\.pause\(\)/);
+  assert.match(reels,/nearest\.play\(\)/);
+  assert.match(reels,/video\.muted = !video\.muted/);
+  assert.match(reels,/sound\.setAttribute\('aria-pressed'/);
+  assert.match(simple('simple.css'),/\.sound-clip\[aria-pressed="true"\] \.slash\{display:none\}/);
   assert.match(simple('simple.css'),/scroll-behavior:auto/);
   for (const [,url] of plain.matchAll(/(?:src|srcset|poster|href)="([^"#][^"]*)"/g)) {
     if (url === 'data:,') continue;
@@ -118,7 +124,22 @@ test('both album sections describe an optional purchase from Portugal', () => {
   for (const page of [html, plain]) {
     assert.match(page,/id="step-4"><span class="step-number">Step 04 · Optional<\/span>/);
     const copy = page.match(/<p class="(?:stage-points )?album-copy">(.+?)<\/p>/)[1];
-    assert.equal(copy.replace(/<[^>]+>/g,''), "Love your pictures? There's no better way to hold on to these than in one of our handcrafted albums from Portugal. Albums are sold separately.");
-    assert.doesNotMatch(page,/Your favorite portraits|A gift for you or someone special/);
+    assert.equal(copy.replace(/<[^>]+>/g,''), "Love your pictures? There's no better way to hold on to these than in one of our handcrafted albums from Portugal.");
+    assert.doesNotMatch(page,/Your favorite portraits|A gift for you or someone special|Albums are sold separately/i);
   }
+});
+
+test('both previews describe the reveal and let the applicant choose what can be shared', () => {
+  for (const page of [html,plain]) {
+    const reveal = page.slice(page.indexOf('Seeing the photographs for the first time')).split('</ul>')[0];
+    assert.deepEqual([...reveal.matchAll(/<span>([^<]+)<\/span>/g)].map(m=>m[1]),[
+      'Choose the images you love',
+      'Explore albums, explore images to purchase from the photo shoot.',
+      "Select content you're comfortable with us sharing."
+    ]);
+    assert.doesNotMatch(page,/A private viewing with Mark|Images purchased separately|Explore albums and wall art/i);
+  }
+  const css = preview('landing.css');
+  assert.match(css,/\.confidence strong\{[^}]*'Great Vibes'/);
+  assert.match(css,/\.selection-copy\{[^}]*text-align:center/);
 });
