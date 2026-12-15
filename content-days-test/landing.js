@@ -18,7 +18,7 @@
   [hero.querySelector('.deposit-fine'),  -.12, .53,-3, .055,.51]
  ];
  const cover=hero.querySelector('.hero-photo img');
- let previousOpening=null;
+ let previousOpening=null,openingTouch=null;
  rail.closest('main').classList.add('opening-ready');
  const floral=document.querySelector('.floral'),portrait=floral.querySelector('img');
  const confidence=document.querySelector('.confidence p');
@@ -267,16 +267,25 @@
   if(!stride)return;
   const dt=Math.max(1,Math.min(60,time-previousTime||16.6));previousTime=time;
   let top=rail.getBoundingClientRect().top;
+  const swiping=travel?.swipe;
   if(travel){
-   const t=clamp((time-travel.start)/travel.ms);
-   const delta=travel.to-travel.from;
-   const target=travel.from+delta*smooth(t);
+   let target=travel.to,finished;
+   if(swiping){
+    // Follow slow drags directly. Limit fast flicks to a comfortable reveal speed.
+    const raw=-top/stride,step=Math.min(dt,32)/980;
+    finished=Math.abs(target-raw)<=step;
+    if(!finished)target=raw+Math.sign(target-raw)*step;
+   }else{
+    const t=clamp((time-travel.start)/travel.ms);
+    target=travel.from+(travel.to-travel.from)*smooth(t);
+    finished=t===1;
+   }
    const current=scrollY;
    window.scrollTo({top:current+top+target*stride,behavior:'instant'});
    top-=scrollY-current;
    lastScroll=scrollY;
-   if(t<1)queue();
-   else {
+   if(!finished)queue();
+   else if(!swiping||!touching){
     const done=travel.done;
     travel=null;direction=0;
     if(done)done();
@@ -288,7 +297,7 @@
   if(!aligned||reduced.matches||Math.abs(destination-pos)>2.5||top>stride+height*.4||top+stride*last<-height*.4){
    filtered=pos=destination;aligned=true;
   }else{
-   const gain=1-Math.exp(-dt/37);
+   const gain=1-Math.exp(-dt/(swiping?15:37));
    filtered+=(destination-filtered)*gain;
    pos+=(filtered-pos)*gain;
    if(Math.abs(pos-destination)>.00006||Math.abs(filtered-destination)>.00006)queue();
@@ -298,7 +307,7 @@
   render(pos,top);
  }
  function interrupt(){
-  clearTimeout(scheduled);scheduled=0;clearTimeout(timer);travel=null;lastScroll=scrollY;
+  clearTimeout(scheduled);scheduled=0;clearTimeout(timer);travel=null;openingTouch=null;lastScroll=scrollY;
  }
  function jump(index){
   interrupt();
@@ -384,9 +393,41 @@
  addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'){interrupt();touching=true}},{passive:true});
  addEventListener('pointerup',e=>{if(e.pointerType!=='touch') release()},{passive:true});
  addEventListener('pointercancel',e=>{if(e.pointerType!=='touch') release()},{passive:true});
- addEventListener('touchstart',()=>{interrupt();touching=true},{passive:true});
- addEventListener('touchend',release,{passive:true});
- addEventListener('touchcancel',release,{passive:true});
+ // Own only a single upward swipe that starts on the opening offer. Native
+ // momentum can otherwise carry the page several reels beyond the planning film.
+ addEventListener('touchstart',e=>{
+  interrupt();touching=true;
+  if(!stride||reduced.matches||dialog.open||e.touches?.length!==1||
+     !hero.contains(e.target)||window.visualViewport?.scale>1.01)return;
+  const from=-rail.getBoundingClientRect().top/stride;
+  if(from>=0)return;
+  const finger=e.touches[0];
+  openingTouch={from,x:finger.clientX,y:finger.clientY,start:e.timeStamp};
+ },{passive:true});
+ hero.addEventListener('touchmove',e=>{
+  if(!openingTouch||!e.cancelable||e.touches.length!==1)return;
+  const {x,y,from}=openingTouch,finger=e.touches[0];
+  const dy=y-finger.clientY;
+  if(!travel?.swipe&&(dy<6||dy<=Math.abs(x-finger.clientX)))return;
+  e.preventDefault();
+  const to=Math.min(0,from+Math.max(0,dy)/stride);
+  travel={swipe:true,to};
+  queue();
+ },{passive:false});
+ function endTouch(e){
+  if(openingTouch&&travel?.swipe){
+   const distance=(travel.to-openingTouch.from)*stride;
+   const flick=distance>40&&distance/Math.max(1,e.timeStamp-openingTouch.start)>.45;
+   // Preserve access to the fine print when the offer is taller than the phone.
+   if(e.type==='touchcancel')travel.to=openingTouch.from;
+   else if(travel.to>-1)travel.to=(travel.to>=-.68||flick)?0:-1;
+   queue();
+  }
+  openingTouch=null;
+  release();
+ }
+ addEventListener('touchend',endTouch,{passive:true});
+ addEventListener('touchcancel',endTouch,{passive:true});
  addEventListener('wheel',interrupt,{passive:true});
  addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||dialog.open)return;
