@@ -1,0 +1,291 @@
+'use strict';
+(() => {
+ const rail=document.querySelector('.walkthrough'),screen=rail.querySelector('.story-screen');
+ const dialog=document.getElementById('apply'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const films=Array.from(screen.querySelectorAll('.scene'),(node,i)=>{
+  const video=node.querySelector('video'),button=node.querySelector('button');
+  const f={i,node,video,button,heading:node.querySelector('.stage-heading'),points:node.querySelector('.stage-points'),
+   blocked:false,paused:false,manual:false,playing:false,pending:false,visible:null,live:null};
+  video.defaultMuted=video.muted=true;
+  video.controls=false;
+  video.addEventListener('pause',()=>button.setAttribute('aria-pressed','false'));
+  video.addEventListener('play',()=>button.setAttribute('aria-pressed','true'));
+  video.addEventListener('loadedmetadata',()=>{
+   if(video.paused && !video.currentTime && video.seekable.length)video.currentTime=.001;
+  });
+  button.onclick=()=>{
+   if(i!==active||Math.abs(pos-i)>.16){moveTo(i);return}
+   if(video.paused){
+    f.blocked=f.paused=false;f.manual=true;f.playing=true;play(f);
+   }else{
+    f.paused=true;f.manual=false;f.playing=false;video.pause();
+   }
+  };
+  return f;
+ });
+ const last=films.length-1;
+ rail.style.setProperty('--travel',last);
+ const clamp=u=>Math.min(1,Math.max(0,u));
+ const smooth=u=>u*u*(3-2*u);
+ let active=-1,raf=0,timer=0,previousTime=0,lastScroll=scrollY,direction=0;
+ let pos=0,filtered=0,destination=0,aligned=false,touching=false,travel=null,scheduled=0;
+ let width=0,height=0,stride=0,frameHeight=0;
+ function measure(){
+  const rect=screen.getBoundingClientRect();
+  width=rect.width;height=rect.height;frameHeight=films[0].button.offsetHeight;
+  stride=(rail.getBoundingClientRect().height-height)/last;
+  queue();
+ }
+ function play(f){
+  if(f.pending||f.blocked||!f.video.paused||f.paused)return;
+  f.pending=true;
+  Promise.resolve(f.video.play()).catch(err=>{
+   if(err.name!=='AbortError') f.blocked=true;
+  }).finally(()=>{
+   f.pending=false;
+   if(!f.playing||dialog.open||document.hidden) f.video.pause();
+   else if(f.video.paused&&!f.blocked)queue();
+  });
+ }
+ function hide(f){
+  if(f.visible!==false){
+   f.node.style.visibility='hidden';f.node.setAttribute('aria-hidden','true');f.button.tabIndex=-1;
+   f.button.style.willChange='auto';f.button.style.opacity='0';f.button.style.transform='translate3d(-50%,-50%,0) scale(0)';
+   f.visible=f.live=f.blocked=f.playing=f.manual=false;
+   if(!f.video.paused)f.video.pause();
+  }
+ }
+ function caption(node,amount,distance){
+  node.style.opacity=amount.toFixed(4);
+  node.style.transform='translate3d(0,'+distance.toFixed(2)+'px,0)';
+ }
+ function render(q,top){
+  const motion=!reduced.matches;
+  const inView=top<innerHeight && top+height+stride*last>0;
+  const canPlay=inView && !document.hidden && !dialog.open;
+  const screenY=top>0?top:Math.min(0,top+stride*last);
+  const stageCenter=screenY+height*.4965;
+  const left=Math.min(Math.floor(q),last-1),right=left+1,u=q-left;
+  const phase=u*(.64+.36*u*(3-2*u));
+  const now=phase<.58?left:right;
+  const refocus=active!==now&&films[active]?.button===document.activeElement;
+  active=now;
+  const same=films[left].node.dataset.step===films[right].node.dataset.step;
+  // Complementary weights. Both clips move every frame all the way to the endpoints.
+  const mix=motion?phase:Number(now===right);
+  const dx=Math.min(.434*width,.535*height);
+  for(const f of films){
+   const {i,node,button,video,heading,points}=f;
+   const ahead=Math.abs(i-q)<1.48 || Math.abs(i-destination)<1.2;
+   if(ahead && top<innerHeight*1.6 && top+height+last*stride>-height*.5 && video.preload==='none'){
+    video.preload='auto';
+   }
+   const weight=i===left?1-mix:i===right?mix:0;
+   if(weight<=0){hide(f);continue}
+   const live=now===i;
+   if(!f.visible){
+    f.visible=true;node.style.visibility='visible';button.style.willChange='transform,opacity';
+   }
+   if(f.live!==live){
+    f.live=live;button.tabIndex=live?0:-1;
+    node.setAttribute('aria-hidden',String(!live));
+   }
+   if(live&&refocus)button.focus({preventScroll:true});
+   const dist=(i===left?-1:1)*(1-weight);
+   const x=dist*dx,y=dist*height*.249;
+   button.style.transform='translate3d(calc(-50% + '+x.toFixed(3)+'px),calc(-50% + '+y.toFixed(3)+'px),0) scale('+weight.toFixed(6)+')';
+   button.style.opacity=smooth(clamp(weight/.135)).toFixed(4);
+   // Change the captions once, without layering two sets of words on top of each other.
+   const strength=!live ? 0 : (i===left ? 1-smooth(clamp((mix-.5)/.08)) : smooth(clamp((mix-.58)/.13)));
+   const offset=(i===left?-1:1)*height*.014*(1-strength);
+   if(same)caption(heading,live?1:0,0);
+   else caption(heading,strength,offset);
+   caption(points,strength,offset);
+   const center=stageCenter+y;
+   const onscreen=center+frameHeight*weight*.5>0 && center-frameHeight*weight*.5<innerHeight;
+   f.playing=canPlay && onscreen && !f.paused && (motion||f.manual);
+   if(f.playing)play(f);
+   else if(!video.paused)video.pause();
+  }
+ }
+ function queue(){if(!raf)raf=requestAnimationFrame(paint)}
+ function paint(time){
+  raf=0;
+  if(!stride)return;
+  const dt=Math.max(1,Math.min(60,time-previousTime||16.6));previousTime=time;
+  let top=rail.getBoundingClientRect().top;
+  if(travel){
+   const t=clamp((time-travel.start)/travel.ms);
+   const delta=travel.to-travel.from;
+   const target=travel.from+delta*smooth(t);
+   const current=scrollY;
+   window.scrollTo({top:current+top+target*stride,behavior:'instant'});
+   top-=scrollY-current;
+   lastScroll=scrollY;
+   if(t<1)queue();
+   else {travel=null;direction=0}
+  }
+  destination=last*clamp(-top/(stride*last));
+  if(Math.abs(destination-Math.round(destination))*stride<1.3)destination=Math.round(destination);
+  // A time-based two-stage filter softens coarse mouse ticks without layering CSS transitions.
+  if(!aligned||reduced.matches||Math.abs(destination-pos)>2.5||top>height*.4||top+stride*last<-height*.4){
+   filtered=pos=destination;aligned=true;
+  }else{
+   const gain=1-Math.exp(-dt/37);
+   filtered+=(destination-filtered)*gain;
+   pos+=(filtered-pos)*gain;
+   if(Math.abs(pos-destination)>.00006||Math.abs(filtered-destination)>.00006)queue();
+   else pos=filtered=destination;
+  }
+  render(pos,top);
+ }
+ function interrupt(){
+  clearTimeout(scheduled);clearTimeout(timer);travel=null;lastScroll=scrollY;
+ }
+ function jump(index){
+  interrupt();
+  const top=rail.getBoundingClientRect().top;
+  window.scrollTo({top:scrollY+top+stride*index,behavior:'instant'});
+  direction=0;lastScroll=scrollY;aligned=false;queue();
+ }
+ function moveTo(index,duration){
+  interrupt();
+  if(reduced.matches){jump(index);return}
+  const raw=-rail.getBoundingClientRect().top/stride;
+  if(Math.abs(index-raw)<.001)return;
+  travel={from:raw,to:index,start:performance.now(),ms:duration||Math.min(910,290+Math.abs(index-raw)*600)};
+  queue();
+ }
+ function settle(){
+  if(travel||touching||reduced.matches||dialog.open||document.hidden)return;
+  const raw=-rail.getBoundingClientRect().top/stride;
+  if(raw<=0||raw>=last||Math.abs(raw-Math.round(raw))<.003)return;
+  const bias=direction*.18;
+  const next=Math.max(0,Math.min(last,Math.round(raw+bias)));
+  moveTo(next);
+ }
+ function scheduleRest(){
+  clearTimeout(timer);
+  if(!travel&&!touching&&!reduced.matches)timer=setTimeout(settle,195);
+ }
+ function onScroll(){
+  const delta=scrollY-lastScroll;
+  if(!travel&&Math.abs(delta)>.25){direction=Math.sign(delta);scheduleRest()}
+  lastScroll=scrollY;queue();
+ }
+ function route(){
+  measure();
+  const m=location.hash.match(/^#reel-([1-9])$/);
+  if(m)jump(Number(m[1])-1);
+  else if(location.hash==='#transition'){
+   jump(0);
+   scheduled=setTimeout(()=>moveTo(1,1550),850);
+  }
+ }
+ function release(){touching=false;scheduleRest()}
+ addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'){interrupt();touching=true}},{passive:true});
+ addEventListener('pointerup',e=>{if(e.pointerType!=='touch') release()},{passive:true});
+ addEventListener('pointercancel',e=>{if(e.pointerType!=='touch') release()},{passive:true});
+ addEventListener('touchstart',()=>{interrupt();touching=true},{passive:true});
+ addEventListener('touchend',release,{passive:true});
+ addEventListener('touchcancel',release,{passive:true});
+ addEventListener('wheel',interrupt,{passive:true});
+ addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||dialog.open)return;
+  const direction=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;
+  if(direction && films[active+direction]){
+   const top=rail.getBoundingClientRect().top;
+   if(top<=2 && top+last*stride>=-2){e.preventDefault();moveTo(active+direction);return}
+  }
+  if(['Home','End','PageUp','PageDown','ArrowDown','ArrowUp',' '].includes(e.key))interrupt();
+ });
+ addEventListener('scroll',onScroll,{passive:true});
+ addEventListener('resize',measure);
+ addEventListener('hashchange',route);
+ addEventListener('load',()=>document.fonts.ready.then(route));
+ addEventListener('pageshow',measure);
+ addEventListener('pagehide',()=>{interrupt();films.forEach(f=>f.video.pause())});
+ document.addEventListener('visibilitychange',queue);
+ reduced.addEventListener('change',()=>{interrupt();queue()});
+ new MutationObserver(queue).observe(dialog,{attributes:true,attributeFilter:['open']});
+ new ResizeObserver(measure).observe(rail);
+ new ResizeObserver(measure).observe(screen);
+ new ResizeObserver(queue).observe(document.body);
+ measure();
+})();
+
+(() => {
+ const dialog = document.getElementById('apply');
+ const find = selector => dialog.querySelector(selector);
+ const form = find('form');
+ const panels = [...form.querySelectorAll('section')];
+ const next = find('#next'), back = find('#back'), error = find('#error');
+ let active = 0, opener, reviewed = false;
+ function show(i) {
+  active = i;
+  panels.forEach((section, index) => section.hidden = index !== i);
+  const step = Math.min(6, Math.max(1, i));
+  find('#stage-name').textContent = panels[i].dataset.title;
+  find('#count').textContent = 'Step ' + step + ' of 6';
+  find('progress').value = step;
+  next.hidden = i < 2 || i > 6;
+  next.textContent = i === 6 ? 'Submit application' : 'Continue →';
+  back.hidden = i === 0 || i === 7;
+  error.textContent = '';
+  dialog.scrollTop = 0;
+  panels[i].querySelector('h2').focus({preventScroll:true});
+ }
+ function close() { dialog.close(); }
+ function open(trigger) {
+  opener = trigger;
+  document.querySelectorAll('video').forEach(v => v.pause());
+  dialog.showModal();
+  show(0);
+ }
+ document.querySelectorAll('a[href="#apply"]').forEach(link => {
+  link.setAttribute('aria-haspopup','dialog');
+  link.setAttribute('aria-controls',dialog.id);
+  link.addEventListener('click',e => {e.preventDefault(); open(link);});
+ });
+ find('.application-bar button').addEventListener('click',close);
+ find('#done').addEventListener('click',close);
+ dialog.addEventListener('close', () => {
+  form.reset();
+  reviewed = false;
+  opener?.focus({preventScroll:true});
+ });
+ dialog.addEventListener('click', event => {
+  if (event.target !== dialog) return;
+  const rect = dialog.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) close();
+ });
+ form.querySelectorAll('[data-choice]').forEach(button => button.addEventListener('click',()=>{
+  reviewed = ['unsure','talk'].includes(button.dataset.choice);
+  show(button.dataset.choice === 'unsure' ? 1 : 2);
+ }));
+ back.addEventListener('click',() => show(active === 2 ? (reviewed ? 1 : 0) : active - 1));
+ form.addEventListener('input', () => {error.textContent = '';});
+ function fail(field, message) {
+  error.textContent = message;
+  field.focus();
+  field.scrollIntoView({block:'nearest'});
+ }
+ form.addEventListener('submit', e => {
+  e.preventDefault();
+  if (active < 2 || active > 6) return;
+  if (active === 2 && !find('.options input:checked')) return fail(find('.options input'), 'Choose at least one option to continue.');
+  for (const field of panels[active].querySelectorAll('[required]')) {
+   if (field.type === 'checkbox') {
+    if (!field.checked) return fail(field,'Please confirm this item to continue.');
+   } else if (!field.value.trim()) return fail(field, 'Please fill in this field to continue.');
+   else if (!field.validity.valid) return fail(field,field.validationMessage);
+  }
+  if (active === 6) {
+   const value = find('#phone').value.trim();
+   if (!/^\+?[\d\s().-]+$/.test(value) || !/^1?\d{10}$/.test(value.replace(/\D/g,''))) return fail(find('#phone'),'Enter a 10-digit phone number, including the area code.');
+   form.reset();
+  }
+  show(active+1);
+ });
+ if (location.hash === '#apply') open(document.querySelector('.hero-apply'));
+})();
