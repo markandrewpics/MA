@@ -124,6 +124,8 @@
  function queue(){if(!raf)raf=requestAnimationFrame(paint)}
  function revealPortrait(dt){
   const rect=floral.getBoundingClientRect();
+  // Start the portrait during the last few reels, before it scrolls into view.
+  if(rect.top<height*3.25 && portrait.loading==='lazy')portrait.loading='eager';
   const shown=(height-rect.top)/rect.height;
   const target=reduced.matches?1:smooth(clamp((shown-.315)/.53));
   if(reveal===target)return;
@@ -177,7 +179,7 @@
   render(pos,top);
  }
  function interrupt(){
-  clearTimeout(scheduled);clearTimeout(timer);travel=null;lastScroll=scrollY;
+  clearTimeout(scheduled);scheduled=0;clearTimeout(timer);travel=null;lastScroll=scrollY;
  }
  function jump(index){
   interrupt();
@@ -221,14 +223,20 @@
    // Only the review shortcut plays the reveal automatically. Normal scrolling stays native.
    const quote=last+height/stride;
    if(reduced.matches){jump(quote);return}
+   portrait.loading='eager';
    jump(last);
-   scheduled=setTimeout(()=>moveTo(quote,2050,()=>{
-    scheduled=setTimeout(()=>{
-     const visiblePhoto=Math.min(height*.61,floral.offsetHeight*.92);
-     const offset=floral.offsetTop+floral.offsetHeight+height-visiblePhoto;
-     moveTo(last+offset/stride,2200);
-    },1400);
-   }),700);
+   scheduled=setTimeout(async()=>{
+    const preview=scheduled;
+    try{await portrait.decode()}catch{ /* Keep the page usable if the image is unavailable. */ }
+    if(preview!==scheduled)return;
+    moveTo(quote,2050,()=>{
+     scheduled=setTimeout(()=>{
+      const visiblePhoto=Math.min(height*.61,floral.offsetHeight*.92);
+      const offset=floral.offsetTop+floral.offsetHeight+height-visiblePhoto;
+      moveTo(last+offset/stride,2200);
+     },1400);
+    });
+   },700);
   }
  }
  function release(){touching=false;scheduleRest()}
