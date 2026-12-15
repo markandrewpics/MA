@@ -131,6 +131,13 @@
       "status": "published",
       "sourceSha256": "b8a8aa796e147f020334b20511695bb1d80f5cdff368573a362360bffc9d61c9",
       "publishedAt": "2026-11-05T11:29:24.869094+00:00"
+    },
+    {
+      "slug": "maternity-boudoir-south-bend",
+      "scheduledDate": "2026-12-15",
+      "status": "published",
+      "sourceSha256": "e919ac381f5d356f3be6258fda0a2b81c2b7afcbfcfb74479c79c741776aa8f6",
+      "publishedAt": "2026-12-15T15:46:50.168103+00:00"
     }
   ]
 }
