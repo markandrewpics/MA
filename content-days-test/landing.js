@@ -4,7 +4,8 @@
  const dialog=document.getElementById('apply'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const films=Array.from(screen.querySelectorAll('.scene'),(node,i)=>{
   const video=node.querySelector('video'),button=node.querySelector('button');
-  const f={i,node,video,button,heading:node.querySelector('.stage-heading'),points:node.querySelector('.stage-points'),
+  const points=node.querySelector('.stage-points');
+  const f={i,node,video,button,heading:node.querySelector('.stage-heading'),points,rows:Array.from(points.children),
    blocked:false,paused:false,manual:false,playing:false,pending:false,visible:null,live:null};
   video.defaultMuted=video.muted=true;
   video.controls=false;
@@ -55,9 +56,24 @@
    if(!f.video.paused)f.video.pause();
   }
  }
- function caption(node,amount,distance){
-  node.style.opacity=amount.toFixed(4);
-  node.style.transform='translate3d(0,'+distance.toFixed(2)+'px,0)';
+ function slide(node,opacity,x){
+  node.style.opacity=opacity.toFixed(4);
+  node.style.transform=x===0?'none':'translate3d('+x.toFixed(2)+'px,0,0)';
+ }
+ function captions(f,mix,side){
+  // Use the same scroll position as the films so reversing a swipe reverses the text.
+  // The title leads the list. Both switch at equal film sizes to keep each pair together.
+  const progress=side*(mix-.5);
+  const title=smooth(clamp(progress/(side<0 ? .38 : .285)));
+  const list=smooth(clamp(progress/(side<0 ? .285 : .38)));
+  const distance=side*Math.min(width*.16,108);
+  slide(f.heading,title,distance*(1-title));
+  slide(f.points,list,distance*.75*(1-list));
+  // Each successive line trails the first, including its icon.
+  for(let j=1;j<f.rows.length;j++){
+   const lag=Math.pow(list,j*.65);
+   slide(f.rows[j],lag,distance*.75*list*(1-lag));
+  }
  }
  function render(q,top){
   const motion=!reduced.matches;
@@ -67,15 +83,14 @@
   const stageCenter=screenY+height*.4965;
   const left=Math.min(Math.floor(q),last-1),right=left+1,u=q-left;
   const phase=u*(.64+.36*u*(3-2*u));
-  const now=phase<.58?left:right;
+  const now=phase<.5?left:right;
   const refocus=active!==now&&films[active]?.button===document.activeElement;
   active=now;
-  const same=films[left].node.dataset.step===films[right].node.dataset.step;
   // Complementary weights. Both clips move every frame all the way to the endpoints.
   const mix=motion?phase:Number(now===right);
   const dx=Math.min(.434*width,.535*height);
   for(const f of films){
-   const {i,node,button,video,heading,points}=f;
+   const {i,node,button,video}=f;
    const ahead=Math.abs(i-q)<1.48 || Math.abs(i-destination)<1.2;
    if(ahead && top<innerHeight*1.6 && top+height+last*stride>-height*.5 && video.preload==='none'){
     video.preload='auto';
@@ -95,12 +110,7 @@
    const x=dist*dx,y=dist*height*.249;
    button.style.transform='translate3d(calc(-50% + '+x.toFixed(3)+'px),calc(-50% + '+y.toFixed(3)+'px),0) scale('+weight.toFixed(6)+')';
    button.style.opacity=smooth(clamp(weight/.135)).toFixed(4);
-   // Change the captions once, without layering two sets of words on top of each other.
-   const strength=!live ? 0 : (i===left ? 1-smooth(clamp((mix-.5)/.08)) : smooth(clamp((mix-.58)/.13)));
-   const offset=(i===left?-1:1)*height*.014*(1-strength);
-   if(same)caption(heading,live?1:0,0);
-   else caption(heading,strength,offset);
-   caption(points,strength,offset);
+   captions(f,mix,i===left?-1:1);
    const center=stageCenter+y;
    const onscreen=center+frameHeight*weight*.5>0 && center-frameHeight*weight*.5<innerHeight;
    f.playing=canPlay && onscreen && !f.paused && (motion||f.manual);
