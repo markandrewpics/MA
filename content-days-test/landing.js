@@ -2,6 +2,9 @@
 (() => {
  const rail=document.querySelector('.walkthrough'),screen=rail.querySelector('.story-screen');
  const dialog=document.getElementById('apply'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const floral=document.querySelector('.floral'),portrait=floral.querySelector('img');
+ const words=floral.querySelectorAll('#expect-title > *');
+ let reveal=null;
  const films=Array.from(screen.querySelectorAll('.scene'),(node,i)=>{
   const video=node.querySelector('video'),button=node.querySelector('button');
   const points=node.querySelector('.stage-points');
@@ -119,6 +122,25 @@
   }
  }
  function queue(){if(!raf)raf=requestAnimationFrame(paint)}
+ function revealPortrait(dt){
+  const rect=floral.getBoundingClientRect();
+  const shown=(height-rect.top)/rect.height;
+  const target=reduced.matches?1:smooth(clamp((shown-.315)/.53));
+  if(reveal===target)return;
+  if(reveal===null||reduced.matches||shown<0||shown>1.25||Math.abs(target-reveal)<.0003){
+   reveal=target;
+  }else{
+   reveal+=(target-reveal)*(1-Math.exp(-dt/58));
+   queue();
+  }
+  const remaining=1-reveal;
+  portrait.style.transform=remaining?'translate3d(0,'+(-2.6*remaining)+'%,0) scale('+(1+.08*remaining)+')':'none';
+  words.forEach((word,i)=>{
+   word.style.opacity=smooth(clamp(reveal*1.45)).toFixed(4);
+   const from=(i===0?-1:1)*remaining*(12+44*remaining);
+   word.style.transform=remaining?'translate3d('+from+'%,0,0) scale('+(1-.56*remaining)+')':'none';
+  });
+ }
  function paint(time){
   raf=0;
   if(!stride)return;
@@ -133,7 +155,11 @@
    top-=scrollY-current;
    lastScroll=scrollY;
    if(t<1)queue();
-   else {travel=null;direction=0}
+   else {
+    const done=travel.done;
+    travel=null;direction=0;
+    if(done)done();
+   }
   }
   destination=last*clamp(-top/(stride*last));
   if(Math.abs(destination-Math.round(destination))*stride<1.3)destination=Math.round(destination);
@@ -147,6 +173,7 @@
    if(Math.abs(pos-destination)>.00006||Math.abs(filtered-destination)>.00006)queue();
    else pos=filtered=destination;
   }
+  revealPortrait(dt);
   render(pos,top);
  }
  function interrupt(){
@@ -158,12 +185,12 @@
   window.scrollTo({top:scrollY+top+stride*index,behavior:'instant'});
   direction=0;lastScroll=scrollY;aligned=false;queue();
  }
- function moveTo(index,duration){
+ function moveTo(index,duration,done){
   interrupt();
   if(reduced.matches){jump(index);return}
   const raw=-rail.getBoundingClientRect().top/stride;
   if(Math.abs(index-raw)<.001)return;
-  travel={from:raw,to:index,start:performance.now(),ms:duration||Math.min(910,290+Math.abs(index-raw)*600)};
+  travel={from:raw,to:index,start:performance.now(),ms:duration||Math.min(910,290+Math.abs(index-raw)*600),done};
   queue();
  }
  function settle(){
@@ -190,6 +217,18 @@
   else if(location.hash==='#transition'){
    jump(0);
    scheduled=setTimeout(()=>moveTo(1,1550),850);
+  }else if(location.hash==='#floral'){
+   // Only the review shortcut plays the reveal automatically. Normal scrolling stays native.
+   const quote=last+height/stride;
+   if(reduced.matches){jump(quote);return}
+   jump(last);
+   scheduled=setTimeout(()=>moveTo(quote,2050,()=>{
+    scheduled=setTimeout(()=>{
+     const visiblePhoto=Math.min(height*.61,floral.offsetHeight*.92);
+     const offset=floral.offsetTop+floral.offsetHeight+height-visiblePhoto;
+     moveTo(last+offset/stride,2200);
+    },1400);
+   }),700);
   }
  }
  function release(){touching=false;scheduleRest()}

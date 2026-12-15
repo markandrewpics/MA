@@ -30,3 +30,18 @@ test('the preview has the six-step application and nine inline reels with site a
     assert.ok(existsSync(join(site,url)),url);
   }
 });
+
+test('the same-day reveal leads to the floral portrait, offer and relocated gallery', () => {
+  const hero = html.match(/<ul class="hero-list">([\s\S]*?)<\/ul>/)[1];
+  assert.match(hero, /See your edited pictures the same day they’re taken\./);
+  assert.doesNotMatch(hero, /deposit/i);
+  assert.match(html, /class="deposit-fine">A \$99 deposit holds your date/);
+  assert.doesNotMatch(html, /Picture yourself here|Be (a )?part of the story|have to arrive knowing/i);
+  assert.match(html, /href="#what-to-expect" class="skip-stage"/);
+  const order = [
+    '</video>', 'id="what-to-expect"', 'show up confident,', 'you just have to show up.',
+    'floral-backdrop', '<span>What</span> <em>to Expect</em>', 'Your $499 session <em>is on us</em>',
+    'id="your-turn"', 'class="application-gallery"', 'id="how-title"'
+  ].map(text=>html.lastIndexOf(text));
+  assert.ok(order.every((n,i)=>n>=0 && (i===0 || n>order[i-1])));
+});
