@@ -7,7 +7,10 @@
 <link rel="canonical" href="https://www.markandrewboudoir.com/content-days/">
 <meta property="og:type" content="website"><meta property="og:title" content="First Look Sessions — Mark Andrew Boudoir"><meta property="og:description" content="A complimentary boudoir session with Mark and his team. $499 booking retainer waived; $99 deposit returned as credit towards any images you purchase from the shoot. Apply in Michiana."><meta property="og:image" content="https://www.markandrewboudoir.com/uploads/r/hero-desktop-20261107.jpg">
 <link rel="preconnect" href="https://link.disruptormarketing.io">
-<link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/content-days/style.css">
+<meta property="og:url" content="https://www.markandrewboudoir.com/content-days/">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/content-days/style.css">
+<script src="/content-days/landing.js" defer></script>
 <script src="/content-days/application.js" defer></script>
 <script src="/american-beauty/engagement.js" defer></script>
 <script src="https://link.disruptormarketing.io/js/form_embed.js" defer></script>
@@ -15,9 +18,10 @@
 <body>
 <a class="skip" href="#apply">Skip to application</a>
 <main>
+<div class="opening">
 <section class="hero" aria-labelledby="page-title">
  <picture class="hero-photo">
-  <source media="(max-width: 700px)" srcset="/uploads/r/hero-mobile-20261107-800.webp">
+  <source media="(max-width: 740px)" srcset="/uploads/r/hero-mobile-20261107-800.webp">
   <img src="/uploads/r/hero-desktop-20261107-2048.webp" alt="A cinematic studio portrait by Mark Andrew Boudoir" width="2048" height="1365" fetchpriority="high">
  </picture>
  <div class="hero-inner">
@@ -26,14 +30,20 @@
    <img class="hero-logo" src="/uploads/email/logo-rosegold.png" alt="Mark Andrew Boudoir" width="260" height="158">
   </header>
   <div class="hero-copy">
-   <strong class="hero-offer"><span>Your session fee</span> waived</strong>
-   <p class="hero-intro">We're inviting women in Michiana to be photographed by Mark and his team. Let us film a little experience along the way.</p>
-   <a class="button hero-apply" href="#apply">Apply Now
-    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h17M13 5l7 7-7 7"/></svg>
+   <strong class="hero-offer"><span>Your $499 session fee</span> <b>waived</b></strong>
+   <p class="hero-intro"><span>In exchange for behind-the-scenes</span> content for our social media.</p>
+   <ul class="hero-list">
+    <li>No modeling experience required</li>
+    <li>All figures and ages welcome (18+)</li>
+    <li>See the pictures we created that day.</li>
+   </ul>
+   <a class="button hero-apply" href="#apply">Apply Now<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h17M13 5l7 7-7 7"/></svg>
    </a>
+   <p class="deposit-fine">A $99 deposit holds your date and will be returned as a credit towards any images you want to purchase from the photo shoot.</p>
   </div>
  </div>
 </section>
+</div>
 <dialog id="apply" aria-label="First Look Sessions application" data-clarity-mask="true">
  <div class="application-bar">
   <img src="/uploads/email/logo-rosegold.png" alt="Mark Andrew Boudoir" width="260" height="158">
@@ -57,79 +67,125 @@
  </div>
 </dialog>
 <noscript><p class="center"><a href="https://link.disruptormarketing.io/widget/form/jT2zQKCHCvFvNbdhFY3U">Open the application</a></p></noscript>
-<section class="application wrap" aria-labelledby="apply-title">
-  <div class="application-story">
-   <h2 class="script" id="apply-title">Your turn</h2>
-   <h3>You bring yourself, we’ll guide the outfits and poses.</h3>
-   <p>No modeling experience needed. Just a willingness to step in front of the camera and let another woman see what it’s really like.</p>
-   <div class="application-gallery" aria-label="Mark Andrew Boudoir portfolio">
-    <img src="/uploads/r/black-fishnet-bodysuit-feather-boa-cityscape-boudoir-photographer-granger-in-1200.webp" alt="A client in a black bodysuit and feather boa, photographed in warm cinematic light" width="1200" height="800" loading="lazy">
-    <img src="/uploads/r/fur-coat-city-skyline-turning-pose-boudoir-session-mishawaka-in-1200.webp" alt="A client in a fur wrap against a softly lit city skyline" width="1200" height="800" loading="lazy">
-    <img src="/uploads/r/royal-blue-lace-lingerie-crystal-choker-neon-light-boudoir-photography-granger-in-800.webp" alt="A portrait in blue lace with a crystal choker" width="800" height="1200" loading="lazy">
-    <img src="/uploads/r/silver-hair-black-mesh-rose-feathers-boudoir-photography-elkhart-in-800.webp" alt="A silver-haired client with a rose and feather wrap" width="800" height="1200" loading="lazy">
-    <img src="/uploads/r/red-lace-lingerie-kneeling-reflective-floor-golden-orange-boudoir-session-south-bend-in-1200.webp" alt="A portrait in red lace under warm studio lighting" width="1200" height="800" loading="lazy">
-   </div>
+<section class="walkthrough" aria-label="Your boudoir session, step by step">
+ <a href="#what-to-expect" class="skip-stage">Skip the videos</a>
+ <span id="motion-help" class="sr-text">Tap the video to pause or play. Use the up and down arrows to move between videos.</span>
+ <div class="reel-track">
+ <div class="story-window">
+  <div class="story-screen">
+   <h2 class="stage-heading" id="step-1"><span class="step-number">Step 01</span><span class="step-name">Planning the <em>Photoshoot</em></span></h2>
+   <article class="scene" data-step="1" aria-hidden="false">
+    <button type="button" class="stage-film" aria-label="Planning your wardrobe with Mark" aria-pressed="false" aria-describedby="motion-help" tabindex="0">
+     <video muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1" src="/consult/media/reels/C35ac9iuOjr.mp4"></video>
+    </button>
+    <ul class="stage-points"><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6a3 3 0 1 1 4.6 2.5C12.6 9.2 12 9.5 12 11l9.6 6.1a1 1 0 0 1-.6 1.9H3a1 1 0 0 1-.6-1.9L12 11"/></svg><span>Wardrobe styling with Mark</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="6" height="20" rx="1.6"/><path d="M3 8h6M3 14h6M9 10l5.5-5.5 4.4 4.4L9 19m6.8-4.1H22v6a1.1 1.1 0 0 1-1.1 1.1H6"/><circle cx="6" cy="18" r=".65"/></svg><span>Colors that complement you</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3c-.9 6.7-2.1 8.1-8.5 9 6.4.9 7.6 2.4 8.5 9 .9-6.6 2.1-8.1 8.5-9-6.4-.9-7.6-2.3-8.5-9ZM19 2v6m-3-3h6m-2 11v4m-2-2h4"/></svg><span>A plan for every look and set</span></li></ul>
+   </article>
+   <h2 class="stage-heading" id="step-2"><span class="step-number">Step 02</span><span class="step-name">The <em>Photoshoot</em></span></h2>
+   <article class="scene" data-step="2" aria-hidden="true">
+    <button type="button" class="stage-film" aria-label="Mark demonstrates a pose" aria-pressed="false" aria-describedby="motion-help" tabindex="-1">
+     <video muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1" src="/content-days/media/DgXeumixKYj.mp4"></video>
+    </button>
+    <ul class="stage-points"><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4" r="2.1"/><path d="M3 8c5 1.4 11.3 1.3 18-1.3M10 9l.3 5L7 22m7.3-13.7-.8 5.6L17 22m-6.7-8 3.2-.1"/></svg><span>Head-to-toe posing guidance</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M3.7 6.5h3.5L9 3.8h6l1.8 2.7h3.5a1.7 1.7 0 0 1 1.7 1.7v10a1.7 1.7 0 0 1-1.7 1.7H3.7A1.7 1.7 0 0 1 2 18.2v-10a1.7 1.7 0 0 1 1.7-1.7Z"/><circle cx="12" cy="13" r="4.1"/><path d="M18.8 9.3h.1"/></svg><span>No modeling experience needed</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.7C7.6 17.4 2 13.5 2 8.6 2 2.7 9.4 1.8 12 7c2.6-5.2 10-4.3 10 1.6 0 4.9-5.6 8.8-10 12.1Z"/></svg><span>All figures welcome, ages 18+</span></li></ul>
+   </article>
+   <article class="scene" data-step="2" aria-hidden="true">
+    <button type="button" class="stage-film" aria-label="Lights and sets in the studio" aria-pressed="false" aria-describedby="motion-help" tabindex="-1">
+     <video muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1" src="/consult/media/reels/DY0ChPnTTB5.mp4"></video>
+    </button>
+    <ul class="stage-points"><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2M4.2 19.8l2.2-2.2M17.6 6.4l2.2-2.2"/></svg><span>Lighting tailored to your look</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6a3 3 0 1 1 4.6 2.5C12.6 9.2 12 9.5 12 11l9.6 6.1a1 1 0 0 1-.6 1.9H3a1 1 0 0 1-.6-1.9L12 11"/></svg><span>Up to three outfits</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span>Three different sets</span></li></ul>
+   </article>
+   <article class="scene" data-step="2" aria-hidden="true">
+    <button type="button" class="stage-film" aria-label="A guided pose in the studio" aria-pressed="false" aria-describedby="motion-help" tabindex="-1">
+     <video muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1" src="/consult/media/reels/DVJX20_ESC8.mp4"></video>
+    </button>
+    <ul class="stage-points"><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4" r="2.1"/><path d="M3 8c5 1.4 11.3 1.3 18-1.3M10 9l.3 5L7 22m7.3-13.7-.8 5.6L17 22m-6.7-8 3.2-.1"/></svg><span>I’ll demonstrate each pose</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14V6a1.5 1.5 0 0 1 3 0v6-8.5a1.5 1.5 0 1 1 3 0V12 5a1.5 1.5 0 1 1 3 0v7-4a1.5 1.5 0 1 1 3 0v7a7 7 0 0 1-12 5l-4.1-6a1.5 1.5 0 0 1 2.3-2z"/></svg><span>Guidance for hands and posture</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.4 5 12 5s10.5 7 10.5 7-3.9 7-10.5 7S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.5"/></svg><span>Direction for every expression</span></li></ul>
+   </article>
+   <article class="scene" data-step="2" aria-hidden="true">
+    <button type="button" class="stage-film" aria-label="Small changes to a pose" aria-pressed="false" aria-describedby="motion-help" tabindex="-1">
+     <video muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1" src="/content-days/media/DfaA7mBzr8h.mp4"></video>
+    </button>
+    <ul class="stage-points"><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4" r="2.1"/><path d="M3 8c5 1.4 11.3 1.3 18-1.3M10 9l.3 5L7 22m7.3-13.7-.8 5.6L17 22m-6.7-8 3.2-.1"/></svg><span>A slight shift of your hips</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3c-.9 6.7-2.1 8.1-8.5 9 6.4.9 7.6 2.4 8.5 9 .9-6.6 2.1-8.1 8.5-9-6.4-.9-7.6-2.3-8.5-9ZM19 2v6m-3-3h6m-2 11v4m-2-2h4"/></svg><span>Soft, relaxed shoulders</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.7C7.6 17.4 2 13.5 2 8.6 2 2.7 9.4 1.8 12 7c2.6-5.2 10-4.3 10 1.6 0 4.9-5.6 8.8-10 12.1Z"/></svg><span>Poses that feel like you</span></li></ul>
+   </article>
+   <article class="scene" data-step="2" aria-hidden="true">
+    <button type="button" class="stage-film" aria-label="Behind the scenes on set" aria-pressed="false" aria-describedby="motion-help" tabindex="-1">
+     <video muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1" src="/consult/media/reels/DZsaHVcx5DY.mp4"></video>
+    </button>
+    <ul class="stage-points"><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3.5v11L16 14"/></svg><span>A few moments filmed on set</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 10.5c0 5.2-5.8 9.1-11.6 7.6L4 21l.8-5.4C-.3 10.2 4.7 3 12 3c5.1 0 8.8 3 8.8 7.5ZM8 9h8m-8 4h5"/></svg><span>We agree on your comfort level</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 12 4 4L21.5 4M21 12a9 9 0 1 1-6-8.5"/></svg><span>Only clips you approve get shared</span></li></ul>
+   </article>
+   <article class="scene" data-step="2" aria-hidden="true">
+    <button type="button" class="stage-film" aria-label="From the studio to a finished photograph" aria-pressed="false" aria-describedby="motion-help" tabindex="-1">
+     <video muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1" src="/consult/media/reels/DVmgnh2DvsD.mp4"></video>
+    </button>
+    <ul class="stage-points"><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M3.7 6.5h3.5L9 3.8h6l1.8 2.7h3.5a1.7 1.7 0 0 1 1.7 1.7v10a1.7 1.7 0 0 1-1.7 1.7H3.7A1.7 1.7 0 0 1 2 18.2v-10a1.7 1.7 0 0 1 1.7-1.7Z"/><circle cx="12" cy="13" r="4.1"/><path d="M18.8 9.3h.1"/></svg><span>From pose to finished portrait</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4.5 2.5"/></svg><span>Edited images ready the same day</span></li></ul>
+   </article>
+   <h2 class="stage-heading" id="step-3"><span class="step-number">Step 03</span><span class="step-name">Your same-day <em>Reveal</em></span></h2>
+   <article class="scene" data-step="3" aria-hidden="true">
+    <button type="button" class="stage-film" aria-label="Seeing the photographs for the first time" aria-pressed="false" aria-describedby="motion-help" tabindex="-1">
+     <video muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1" src="/consult/media/reels/C2uV-7zuacF.mp4"></video>
+    </button>
+    <ul class="stage-points"><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.7C7.6 17.4 2 13.5 2 8.6 2 2.7 9.4 1.8 12 7c2.6-5.2 10-4.3 10 1.6 0 4.9-5.6 8.8-10 12.1Z"/></svg><span>Choose the images you love</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="16" rx="1"/><path d="M7 2h15v15M3 17l5-6 3.5 4 2.5-2 3 4"/><circle cx="12.5" cy="9.5" r="1"/></svg><span>Explore albums, explore images to purchase from the photo shoot.</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3c-.9 6.7-2.1 8.1-8.5 9 6.4.9 7.6 2.4 8.5 9 .9-6.6 2.1-8.1 8.5-9-6.4-.9-7.6-2.3-8.5-9ZM19 2v6m-3-3h6m-2 11v4m-2-2h4"/></svg><span>Select content you're comfortable with us sharing.</span></li></ul>
+   </article>
+   <h2 class="stage-heading" id="step-4"><span class="step-number">Step 04 · Optional</span><span class="step-name">Your <em>Album</em></span></h2>
+   <article class="scene" data-step="4" aria-hidden="true">
+    <button type="button" class="stage-film" aria-label="A client looks through her finished album" aria-pressed="false" aria-describedby="motion-help" tabindex="-1">
+     <video muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1" src="/consult/media/reels/C_JXuHzPKXb.mp4"></video>
+    </button>
+    <p class="stage-points album-copy"><strong>Love your pictures?</strong> <span>There's no better way to hold on to these than in one of our handcrafted albums from Portugal.</span></p>
+   </article>
   </div>
-</section>
-<section class="bts" aria-label="Behind the scenes at Mark Andrew Boudoir">
- <div class="reel-tools">
-  <p id="reel-hint"><span class="mobile-cue">Swipe left to see more</span><span class="desktop-cue">Explore all 9 reels</span></p>
-  <div class="reel-controls" aria-label="Browse behind-the-scenes reels"><button type="button" data-reel-direction="-1" aria-label="Previous reels" aria-controls="bts-reels" disabled><span aria-hidden="true">←</span></button><button type="button" data-reel-direction="1" aria-label="Next reels" aria-controls="bts-reels"><span aria-hidden="true">→</span></button></div>
  </div>
- <div class="video-strip" id="bts-reels" role="region" aria-label="Nine behind-the-scenes and client experience reels" aria-describedby="reel-hint" tabindex="0">
-  <figure><video controls playsinline preload="none" poster="/consult/media/reels/C35ac9iuOjr.jpg" aria-label="Behind the scenes: wardrobe planning with Mark"><source src="/consult/media/reels/C35ac9iuOjr.mp4" type="video/mp4"></video><figcaption>Planning your looks</figcaption></figure>
-  <figure><video controls playsinline preload="none" poster="/consult/media/reels/DY0ChPnTTB5.jpg" aria-label="Behind the scenes: lights, camera and the studio"><source src="/consult/media/reels/DY0ChPnTTB5.mp4" type="video/mp4"></video><figcaption>Inside the studio</figcaption></figure>
-  <figure><video controls playsinline preload="none" poster="/consult/media/reels/DVJX20_ESC8.jpg" aria-label="Behind the scenes: Mark guiding a pose"><source src="/consult/media/reels/DVJX20_ESC8.mp4" type="video/mp4"></video><figcaption>Every pose, guided</figcaption></figure>
-  <figure><video controls playsinline preload="none" poster="/consult/media/reels/DVmgnh2DvsD.jpg" aria-label="Behind the scenes: before and after a session"><source src="/consult/media/reels/DVmgnh2DvsD.mp4" type="video/mp4"></video><figcaption>Before &amp; after</figcaption></figure>
-  <figure><video controls playsinline preload="none" poster="/consult/media/reels/C2uV-7zuacF.jpg" aria-label="Behind the scenes: seeing the photographs"><source src="/consult/media/reels/C2uV-7zuacF.mp4" type="video/mp4"></video><figcaption>The moment you see them</figcaption></figure>
-  <figure><video controls playsinline preload="none" poster="/consult/media/reels/C_JXuHzPKXb.jpg" aria-label="Client experience: opening her boudoir album"><source src="/consult/media/reels/C_JXuHzPKXb.mp4" type="video/mp4"></video><figcaption>Seeing her album</figcaption></figure>
-  <figure><video controls playsinline preload="none" poster="/consult/media/reels/DZsaHVcx5DY.jpg" aria-label="Client experience: remembering her session"><source src="/consult/media/reels/DZsaHVcx5DY.mp4" type="video/mp4"></video><figcaption>An experience to remember</figcaption></figure>
-  <figure><video controls playsinline preload="none" poster="/content-days/media/DgXeumixKYj.jpg" aria-label="Behind the scenes: Mark demonstrates the pose"><source src="/content-days/media/DgXeumixKYj.mp4" type="video/mp4"></video><figcaption>I’ll show you how</figcaption></figure>
-  <figure><video controls playsinline preload="none" poster="/content-days/media/DfaA7mBzr8h.jpg" aria-label="Behind the scenes: posing guidance for women who dislike their photographs"><source src="/content-days/media/DfaA7mBzr8h.mp4" type="video/mp4"></video><figcaption>You don’t have to know how to pose</figcaption></figure>
  </div>
 </section>
-<section class="imagine section wrap" aria-labelledby="imagine-title">
- <h2 class="script center" id="imagine-title">Picture yourself here…</h2>
- <div class="split">
-  <img class="story-photo" src="/uploads/r/pearl-fringe-shawl-bouquet-floral-backdrop-tulle-boudoir-portraits-niles-mi-1200.webp" alt="A client surrounded by flowers and tulle in a finished studio portrait" width="1200" height="800" loading="lazy">
-  <div><h3>You’ve pictured the outfits. The beautiful photographs. A day that’s actually about you.</h3><p>Then you start thinking about the camera.</p><p>“I’m going to be awkward.”<br>“I don’t know how to pose.”<br>“Maybe I should wait until I feel more confident.”</p></div>
+<section class="expect" id="what-to-expect" aria-labelledby="expect-title" tabindex="-1">
+ <div class="confidence">
+  <p><span class="confidence-lead"><span>You don’t have to</span> <span>show up confident,</span></span> <strong>you just have to <span>show up.</span></strong></p>
  </div>
- <div class="split reverse">
-  <div><h3>You don’t have to arrive knowing what you’re doing. You just have to arrive.</h3><p>I’ll demonstrate the poses, direct your expression, and talk you through the details. We build the session around what you want and what feels comfortable.</p><p>You can be nervous and still have photographs you love. Both things can be true.</p><a class="button" href="#apply">Yes, I want to do this</a></div>
-  <img class="story-photo" src="/uploads/r/black-tan-striped-knit-bodysuit-laying-high-contrast-intimate-portraits-goshen-in-1200.webp" alt="A client in a striped bodysuit photographed in dramatic window light" width="1200" height="800" loading="lazy">
+ <div class="floral">
+  <picture>
+   <source media="(max-width: 740px)" srcset="/uploads/r/pearl-fringe-shawl-bouquet-floral-backdrop-tulle-boudoir-portraits-niles-mi-1200.webp">
+   <img src="/uploads/r/pearl-fringe-shawl-bouquet-floral-backdrop-tulle-boudoir-portraits-niles-mi-2000.webp" alt="A client surrounded by flowers and tulle in a finished studio portrait" width="2000" height="1333" decoding="async" loading="lazy">
+  </picture>
+  <h2 id="expect-title"><span>What</span> <em>to Expect</em></h2>
  </div>
-</section>
-<section class="offer section wrap" aria-labelledby="offer-title">
- <h2 class="script center" id="offer-title">Be part of the story</h2>
- <h3 class="center">Apply for a First Look Session</h3>
- <p class="center narrow">A boudoir experience for you. A real look behind the scenes for the woman who’s still wondering whether she could do it. In exchange for agreed behind-the-scenes filming and sharing, selected applicants receive:</p>
- <p class="price center">A <strong>complimentary</strong> session <span>(regular booking retainer $499 — waived)</span></p>
- <div class="offer-grid">
-  <article><h3>You get</h3><ul class="checks"><li>The chance to see yourself in a way that might make you say, “Okay wait, that’s me.”</li><li>Gorgeous images viewed the same day of your photo shoot. Perfect to purchase as a gift for yourself or a gift for someone special. Share on social media or keep completely to yourself. You are going to love how you look.</li><li>A fully luxury photoshoot experience where you get pampered, guided, hyped up, and taken care of the entire time.</li><li><strong>Normal $499 booking retainer is waived.</strong></li></ul></article>
-  <article><h3>We get</h3><ul class="checks"><li>What goes on between the finished photographs: the direction, the laughter, and the small adjustments.</li><li>The experience through real people who haven’t spent their lives modeling.</li><li>How a session can begin with nerves and still become something you’re glad you did.</li></ul></article>
+ <div class="offer">
+  <div class="section wrap">
+   <h3 class="price center" id="session-offer">Your $499 session <em>is on us</em></h3>
+   <p class="offer-condition">If you’re selected and agree to filming and sharing approved footage.</p>
+   <div class="offer-grid">
+    <article><h3>You get</h3><ul class="checks"><li>The chance to see yourself in a way that might make you say, “Okay wait, that’s me.”</li><li>See the pictures we created that day. Choose your favorites as a gift for yourself or someone special. Share on social media or keep completely to yourself. You are going to love how you look.</li><li>A luxury photo shoot where you’re pampered, guided, hyped up, and taken care of the entire time.</li><li><strong>We cover the full $499 cost of your session.</strong></li></ul></article>
+    <article><h3>We get</h3><ul class="checks"><li>Permission to film moments from your session, from the first pose to your same-day reveal.</li><li>A chance to show other women in Michiana how we guide you through each pose and expression.</li><li>Permission to share the clips you approve on our social pages. We’ll talk through your comfort level before booking, and we’ll get your written approval before sharing.</li></ul></article>
+   </div>
+   <a class="button" id="offer-apply" href="#apply">Apply Now</a>
+   <p class="terms-note">A $99 deposit secures your date and goes toward any images you purchase.</p>
+   <p class="artist-note">Hair and makeup can be arranged with one of our incredible artists.</p>
+  </div>
  </div>
- <p class="terms-note">Images and products are purchased separately. Hair and makeup are booked and paid for directly with the artist.<span class="deposit-note">($99 deposit to book your date, this will be returned to you as a credit towards any images you purchase from the shoot.)</span></p>
- <a class="button" href="#apply">I want in</a>
 </section>
 <section class="how" aria-labelledby="how-title">
- <img class="band-photo" src="/uploads/r/red-lace-lingerie-kneeling-reflective-floor-golden-orange-boudoir-session-south-bend-in-1200.webp" alt="" width="1200" height="800" loading="lazy">
- <div class="wrap"><h2 class="script" id="how-title">How it works</h2><h3>Tell me a little bit about yourself.</h3><p>Complete the application. We’ll review it and if your entry looks like a good fit, we’ll arrange a phone consultation to talk through the shoot, collection pricing, your comfort level, and available dates.</p><p>Your session is planned around you. We agree on the filming and sharing before booking, and your boundaries still matter throughout the shoot.</p><a class="button" href="#apply">I want in</a></div>
+ <img class="band-photo" src="/uploads/r/silver-hair-velvet-bra-tulle-robe-vanity-lipstick-boudoir-photography-niles-mi-1200.webp" alt="" width="1200" height="1800" loading="lazy">
+ <div class="wrap">
+  <div class="selection-copy">
+   <h2 id="how-title">How We Are <span>Selecting Applicants</span></h2>
+   <p>Tell us a little bit about yourself. There's no payment to apply.</p>
+   <p>If your entry looks like a good fit, we'll let you know <strong>within 24 hours of your entry</strong> and arrange a phone consultation to go over all the details: collection pricing, your comfort level for behind the scenes, and available dates.</p>
+   <p>If you decide to book, your $99 deposit will secure your date. You approve all images and footage before we share it.</p>
+   <a class="button" href="#apply">Apply Now</a>
+  </div>
+ </div>
 </section>
 <section class="included section wrap" aria-labelledby="included-title">
- <h2 class="script center" id="included-title">The experience includes</h2>
- <h3 class="center">Here’s what we’ll put together for you.</h3>
- <div class="included-grid"><div><span aria-hidden="true">✦</span><p>A planning video call and preparation guides</p></div><div><span aria-hidden="true">✦</span><p>Personal styling guidance and studio accessories</p></div><div><span aria-hidden="true">✦</span><p>Up to three outfits across three sets</p></div><div><span aria-hidden="true">✦</span><p>Head-to-toe posing and expression coaching</p></div><div><span aria-hidden="true">✦</span><p>Your same-day image reveal and artwork selection</p></div><div><span aria-hidden="true">✦</span><p>Your $99 deposit returned as credit towards any images you purchase from the shoot</p></div><div><span aria-hidden="true">✦</span><p>Photographs made around how you want to be remembered</p></div></div>
+ <h2 class="center" id="included-title">Here's what's included <span>with your photo shoot.</span></h2>
+ <div class="included-grid"><div><span aria-hidden="true">✦</span><p>A planning video call and preparation guides</p></div><div><span aria-hidden="true">✦</span><p>Personal styling guidance and studio accessories</p></div><div><span aria-hidden="true">✦</span><p>Up to three outfits across three sets</p></div><div><span aria-hidden="true">✦</span><p>Head-to-toe posing and expression coaching</p></div><div><span aria-hidden="true">✦</span><p>See the artwork we created, same day of the photo shoot</p></div><div><span aria-hidden="true">✦</span><p>Your $99 deposit credited toward any images you buy</p></div><div><span aria-hidden="true">✦</span><p>Photographs made around how you want to be remembered</p></div></div>
 </section>
 <section class="faq section wrap" aria-labelledby="faq-title">
  <h2 class="script center" id="faq-title">A few things you might be wondering</h2>
  <div class="faq-list">
   <details><summary>Do I need any modeling experience?</summary><p>No. I demonstrate poses and guide you through where to look, where to put your hands, and how to move. You don’t need to practice a “camera face.”</p></details>
-  <details><summary>Is the session complimentary?</summary><p>Yes. For selected applicants, the regular $499 booking retainer is waived in exchange for agreed behind-the-scenes filming and sharing. A $99 deposit is required to hold your date and will be returned to you as a credit towards any images you purchase from the shoot. Photographs and products are purchased separately. Hair and makeup are arranged and paid for separately with the artist. We discuss collection pricing before you book.</p></details>
+  <details><summary>What’s included, and what do I pay for?</summary><p>There’s no charge to apply. If you’re selected, your $499 session is on us. In return, you let us film behind the scenes and share only the clips you approve. If you book, a $99 deposit holds your date and goes toward any images you buy. Images and products are sold separately. Hair and makeup are paid for separately with the artist. We’ll go over collection pricing on the phone before you decide.</p></details>
   <details><summary>Is there an age, size, or body-type requirement?</summary><p>You must be at least 18. There’s no required dress size or previous experience. I want women watching the finished content to recognize themselves in the people who come through the studio.</p></details>
   <details><summary>Do I still choose what I wear and what gets shared?</summary><p>Yes. We discuss the content agreement before booking, and your comfort preferences guide the shoot. Participation doesn’t mean agreeing to every outfit, pose, or level of undress. Sharing requires written permission.</p></details>
   <details><summary>Can I use a payment plan for my photographs?</summary><p>We offer flexible payment plans on anything you choose to take home, whether big or small. Provider approval and terms apply. We’ll go through the available options during your consultation.</p></details>
-  <details><summary>How do I choose my photographs?</summary><p>At your same-day reveal, we look through your edited images together. You choose your favorites and how you’d like to enjoy them: digital images, a handcrafted album, wall art, or a collection. Your $99 deposit is returned as a credit towards any images you purchase from the shoot.</p></details>
-  <details><summary>What happens after I apply?</summary><p>I review your application. If it looks like a fit, we’ll arrange a phone consultation to discuss your ideas, collection pricing, content permissions, and available Michiana session dates. An application alone doesn’t reserve a date or commit you to a purchase.</p></details>
+  <details><summary>How do I choose my photographs?</summary><p>After your shoot, you’ll see the pictures we created that day. We’ll look through the edited images together. You choose your favorites and how you’d like to enjoy them: digital images, a handcrafted album, wall art, or a collection. Your $99 deposit goes toward any images you buy.</p></details>
+  <details><summary>What happens after I apply?</summary><p>We’ll let you know within 24 hours whether you’ve been selected. If it looks like a fit, we’ll arrange a phone consultation to discuss your ideas, collection pricing, content permissions, and available Michiana session dates. An application alone doesn’t reserve a date or commit you to a purchase.</p></details>
  </div>
 </section>
 <section class="testimonials section wrap" aria-labelledby="reviews-title">
@@ -138,15 +194,15 @@
   <figure><div class="stars" aria-label="5 stars">★★★★★</div><blockquote>“I’ve always been someone who prefers to be behind the camera so I was SUPER nervous. Turns out I had nothing to worry about — Mark walks you through how to do everything.”</blockquote><figcaption>Miss B</figcaption></figure>
   <figure><div class="stars" aria-label="5 stars">★★★★★</div><blockquote>“I had no idea I needed this. The pictures took me BEYOND beautiful. They were ASTONISHING. I can’t even find the words. I’m in love with this woman in the photos.”</blockquote><figcaption>Miss C</figcaption></figure>
   <figure><div class="stars" aria-label="5 stars">★★★★★</div><blockquote>“Mark and Aletheia are absolutely the best! He made me feel so comfortable and brought out a side of me that I thought was gone.”</blockquote><figcaption>Miss G</figcaption></figure>
- </div><div class="center"><a class="button" href="#apply">Apply for a session</a></div>
+ </div><div class="center"><a class="button" href="#apply">Apply Now</a></div>
 </section>
 <section class="about section wrap" aria-labelledby="about-title">
  <h2 class="script" id="about-title">Meet Mark</h2>
- <div class="split"><div><p>I’m Mark Boughton, the photographer behind Mark Andrew Boudoir. I’m a Marine Corps veteran, a dad, and the person who will be talking you through your shoot.</p><p>I love old-Hollywood lighting, statement jewelry, and photographs you’ll still want to look at decades from now. But the part I care about most happens when you see yourself on the screen.</p><p>We’ll plan your session together. I’ll show you the poses. And you’ll see your photographs that same day.</p><a class="button" href="#apply">Let’s do this</a></div><img class="mark-photo" src="/uploads/r/MarkAndrewHeadshot-b27ac26c-800.webp" alt="Mark Boughton, photographer at Mark Andrew Boudoir" width="800" height="1200" loading="lazy"></div>
+ <div class="split"><div><p>I’m Mark Boughton, the photographer behind Mark Andrew Boudoir. I’m a Marine Corps veteran, a dad, and the person who will be talking you through your shoot.</p><p>I love old-Hollywood lighting, statement jewelry, and photographs you’ll still want to look at decades from now. But the part I care about most happens when you see yourself on the screen.</p><p>We’ll plan your session together. I’ll show you the poses. And you’ll see the pictures we created that day.</p><a class="button" href="#apply">Apply Now</a></div><img class="mark-photo" src="/uploads/r/MarkAndrewHeadshot-b27ac26c-800.webp" alt="Mark Boughton, photographer at Mark Andrew Boudoir" width="800" height="1200" loading="lazy"></div>
 </section>
 <section class="about section wrap" aria-labelledby="aletheia-title">
  <h2 class="script" id="aletheia-title">Meet Aletheia</h2>
- <div class="split"><div><h3>Aletheia Jean<br>Hair &amp; makeup artist</h3><p>Aletheia creates camera-ready hair and makeup, from soft glam to bold, expressive looks. We’ll talk through how you want to look and build the session around you.</p><p>She stays with us through the shoot for touch-ups, wardrobe assistance, and the little details that help you feel taken care of.</p><p>Hair and makeup are booked and paid for directly with Aletheia.</p><a class="button" href="#apply">Meet us in the studio</a></div><img class="team-photo" src="/uploads/r/AletheiaJean-800.webp" alt="Aletheia Jean, hair and makeup artist at Mark Andrew Boudoir" width="800" height="800" loading="lazy"></div>
+ <div class="split"><div><h3>Aletheia Jean<br>Hair &amp; makeup artist</h3><p>Aletheia creates camera-ready hair and makeup, from soft glam to bold, expressive looks. We’ll talk through how you want to look and build the session around you.</p><p>She stays with us through the shoot for touch-ups, wardrobe assistance, and the little details that help you feel taken care of.</p><p>Hair and makeup are booked and paid for directly with Aletheia.</p><a class="button" href="#apply">Apply Now</a></div><img class="team-photo" src="/uploads/r/AletheiaJean-800.webp" alt="Aletheia Jean, hair and makeup artist at Mark Andrew Boudoir" width="800" height="800" loading="lazy"></div>
 </section>
 </main>
 <footer class="wrap"><img src="/uploads/email/logo-rosegold.png" alt="Mark Andrew Boudoir" width="200" height="122"><div><p>South Bend &amp; the Michiana area · Adults 18+</p><a href="mailto:mark@markandrewphotography.com">mark@markandrewphotography.com</a><p><a href="/privacy-policy/">Privacy</a> · <a href="/terms-of-service/">Terms</a></p><small>© 2026 Mark Andrew Boudoir. All rights reserved.</small></div></footer>

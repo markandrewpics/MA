@@ -54,13 +54,15 @@ test('verification visits are labeled and startup preserves the project and visi
 });
 
 test('Content Days collects page heatmaps without treating the native application iframe as a lead', () => {
-  for (const pathname of ['/content-days', '/content-days/', '/content-days/index.html']) {
+  for (const pathname of ['/content-days', '/content-days/', '/content-days/index.html', '/content-days-2', '/content-days-2/', '/content-days-2/index.html']) {
     const v = visit({ pathname, nativeApplication: true });
     v.run();
     assert.equal(v.scripts.length, 1);
     assert.equal(v.scripts[0].src, 'https://www.clarity.ms/tag/znrh63cw7y');
     assert.deepEqual(v.events(), ['landing_page_view']);
     assert.ok(v.calls.some(c => c[0] === 'set' && c[1] === 'campaign_page' && c[2] === 'content-days'));
+    const variant = pathname.startsWith('/content-days-2') ? 'scroll-only' : 'animated';
+    assert.ok(v.calls.some(c => c[0] === 'set' && c[1] === 'landing_variant' && c[2] === variant));
     for (const privacy of [{ globalPrivacyControl: true }, { doNotTrack: '1' }]) {
       assert.equal(visit({ pathname, nativeApplication: true, privacy }).scripts.length, 0);
     }

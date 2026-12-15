@@ -21,8 +21,9 @@ test('all calls to action use one masked native dialog and preserve the form rec
  const form = page.indexOf('<iframe');
  assert.ok(page.indexOf('>Apply Now') < page.indexOf('id="apply"'));
  assert.ok(page.indexOf('id="apply"') < form);
- assert.ok(form < page.indexOf('class="application-gallery"'));
- assert.ok(form < page.indexOf('id="bts-reels"'));
+ assert.ok(form < page.indexOf('class="walkthrough"'));
+ assert.match(page, /src="\/content-days\/landing\.js"/);
+ assert.doesNotMatch(page, /preview-form|Test preview|bts-reels|application-gallery/);
  assert.equal((page.match(/<iframe\b/g) || []).length, 1);
  assert.match(page, /<dialog id="apply"[^>]*data-clarity-mask="true">[\s\S]*?<iframe src="https:\/\/link\.disruptormarketing\.io\/widget\/form\/jT2zQKCHCvFvNbdhFY3U"/);
  assert.match(page, /data-consent-version="2026-12-11-native-v4"/);
@@ -43,7 +44,7 @@ test('filming offers three choices and replaces the question with the fee requir
 test('the popup and embedded form exchange only navigation events', () => {
  const launcher = readFileSync(join(__dirname,'../content-days/application.js'),'utf8');
  const steps = readFileSync(join(__dirname,'../content-days/native-steps.js'),'utf8');
- assert.equal((page.match(/href="#apply"/g) || []).length, 8);
+ assert.equal((page.match(/href="#apply"/g) || []).length, 7);
  assert.match(launcher, /dialog\.showModal\(\)/);
  assert.match(launcher, /e\.origin !== origin .*e\.source !== application\(\)\?\.contentWindow/);
  assert.match(steps, /parent\.postMessage\(\{type\}, origin\)/);
