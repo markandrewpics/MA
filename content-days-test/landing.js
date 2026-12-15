@@ -67,7 +67,7 @@
   const title=smooth(clamp(progress/(side<0 ? .38 : .285)));
   const list=smooth(clamp(progress/(side<0 ? .285 : .38)));
   const distance=side*Math.min(width*.16,108);
-  slide(f.heading,title,distance*(1-title));
+  slide(f.heading,title,-distance*(1-title));
   slide(f.points,list,distance*.75*(1-list));
   // Each successive line trails the first, including its icon.
   for(let j=1;j<f.rows.length;j++){
