@@ -143,3 +143,17 @@ test('both previews describe the reveal and let the applicant choose what can be
   assert.match(css,/\.confidence strong\{[^}]*'Great Vibes'/);
   assert.match(css,/\.selection-copy\{[^}]*text-align:center/);
 });
+
+test('scroll-only reels keep a matching cover through buffering and resume', () => {
+  const sources = [...plain.matchAll(/poster="([^"]+)" src="([^"]+)\.mp4"/g)];
+  assert.equal(sources.length, 6);
+  for (const [, poster, video] of sources) {
+    assert.equal(poster, '/content-days-simple/posters/' + video.split('/').pop() + '.jpg');
+  }
+  const reels = simple('reels.js');
+  assert.match(reels, /video\.requestVideoFrameCallback\(painted\)/);
+  assert.match(reels, /video\.addEventListener\('pause', holdFrame\)/);
+  assert.match(reels, /current === generation && !video\.paused/);
+  assert.doesNotMatch(reels, /\.load\(\)|\.currentTime\s*=/);
+  assert.match(simple('simple.css'), /\.clip-still\{[^}]*pointer-events:none/);
+});

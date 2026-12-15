@@ -16,6 +16,55 @@
     active = video;
   }
 
+  // The native poster can disappear as soon as play() starts, before a
+  // decoded frame reaches the screen. Keep the still above the video until then.
+  function coverUntilPainted(video) {
+    const still = document.createElement('canvas');
+    still.className = 'clip-still';
+    still.setAttribute('aria-hidden', 'true');
+    still.width = 540;
+    still.height = 960;
+    still.style.backgroundImage = 'url("' + video.poster + '")';
+    video.after(still);
+
+    let generation = 0;
+    function holdFrame() {
+      generation++;
+      // Retain the paused frame on return, even if the browser released the
+      // video surface offscreen. Copy once on pause, never on every scroll.
+      if (still.hidden && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+        const ctx = still.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(video, 0, 0, still.width, still.height);
+        still.hidden = false;
+      }
+    }
+    video.addEventListener('pause', holdFrame);
+    video.addEventListener('waiting', holdFrame);
+    video.addEventListener('playing', () => {
+      const current = ++generation;
+      function reveal() {
+        if (current === generation && !video.paused && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+          still.hidden = true;
+        }
+      }
+      // A frame callback can run just before compositing. Give the browser
+      // a paint before removing the cover, including on older mobile browsers.
+      const painted = () => requestAnimationFrame(() => requestAnimationFrame(reveal));
+      if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(painted);
+      else painted();
+    });
+  }
+
+  // Start loading nearby clips without starting playback or resetting a paused one.
+  const nearby = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      nearby.unobserve(target);
+      if (!target.readyState && target.paused) target.preload = 'metadata';
+    }
+  }, {rootMargin: '420px 0px'});
+
   for (const video of clips) {
     const label = video.getAttribute('aria-label');
     const play = document.createElement('button');
@@ -30,6 +79,8 @@
     // Native controls remain available when JavaScript is disabled.
     video.controls = false;
     video.after(play, sound);
+    coverUntilPainted(video);
+    if (nearby) nearby.observe(video);
 
     function update() {
       play.setAttribute('aria-label', (video.paused ? 'Play' : 'Pause') + ' video: ' + label);
