@@ -34,6 +34,18 @@
     sent.add(event);
     send('event', event);
   };
+  if (campaign === 'content-days') {
+    const headline = document.querySelectorAll('.hero-offer')[0]?.dataset.headline;
+    if (headline === 'invite' || headline === 'waived') {
+      send('set', 'headline_variant', headline);
+      send('set', 'first_look_test', variant + '_' + headline);
+      // Opening the dialog measures interest. Only a HighLevel receipt counts as an entry.
+      for (const link of document.querySelectorAll('a[href="#apply"]')) {
+        link.addEventListener('click', () => once('application_open'));
+      }
+      if (window.location.hash === '#apply') once('application_open');
+    }
+  }
   once('landing_page_view');
   // A restored page does not execute deferred scripts again. Clarity can start
   // a fresh recording when it returns from the browser's back/forward cache.
