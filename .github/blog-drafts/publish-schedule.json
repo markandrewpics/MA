@@ -142,8 +142,9 @@
     {
       "slug": "couples-boudoir-photo-ideas-south-bend",
       "scheduledDate": "2026-12-16",
-      "status": "queued",
-      "sourceSha256": "92abbf9fe9310b132dd1870f6c3a075daf990e0f6a34a33b8ad8bc0d9764cb2b"
+      "status": "published",
+      "sourceSha256": "92abbf9fe9310b132dd1870f6c3a075daf990e0f6a34a33b8ad8bc0d9764cb2b",
+      "publishedAt": "2026-12-16T11:34:16.911575+00:00"
     }
   ]
 }
