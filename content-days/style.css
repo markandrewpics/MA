@@ -48,29 +48,33 @@ main a.button{font:700 17px/1.2 var(--body);letter-spacing:.075em}
 .hero h1{font:600 clamp(35px,3.4vw,54px)/1 var(--serif);color:var(--cream);letter-spacing:-.025em}
 .hero h1 em{display:block;color:var(--peach);font:400 1.1em/1.04 'Great Vibes',cursive;letter-spacing:0;margin:.02em 0 0 .38em}
 .hero-logo{width:clamp(128px,11.5vw,170px);height:auto}
-.hero-copy{width:min(49%,550px);margin-block:auto;text-align:center;padding-top:clamp(24px,4.2svh,48px)}
+.hero-copy{width:min(49%,550px);margin-block:auto;text-align:center}
 .hero-offer{display:inline-block;color:var(--peach);text-transform:uppercase;font:850 clamp(64px,min(8.7vw,14svh),124px)/.98 var(--body);letter-spacing:-.014em;white-space:nowrap}
-.hero-offer span{display:flex;align-items:center;gap:.6em;color:var(--cream);font:750 clamp(15px,min(1.8vw,3svh),25px)/1.22 var(--body);letter-spacing:.105em;margin-bottom:.28em}
+.hero-offer span{display:flex;align-items:center;gap:.6em;color:var(--cream);font:750 clamp(15px,min(1.8vw,3svh),25px)/1.08 var(--body);letter-spacing:.105em}
 .hero-offer span:before,.hero-offer span:after{content:"";height:1px;flex:1;background:var(--peach)}
 .hero-offer b{display:block;font:inherit}
-/* Match the height of the one-word headline while fitting the longer invitation. */
-.hero-offer[data-headline="invite"] b{font-size:.56em;line-height:1.75}
-.hero-intro span{display:block;color:var(--cream);font-weight:650;margin-bottom:.16em}
+.hero-offer[data-headline="invite"] b{font-size:.56em;line-height:1}
+.hero-limit{
+ display:flex;align-items:center;justify-content:center;gap:1em;
+ width:min(100%,var(--hero-bar,374px));margin:clamp(5px,.8svh,10px) auto 0;
+ padding:.6em .5em;border:1px solid #f09a69bd;background:#0c1322b3;
+ color:#ffbb90;font:750 clamp(15px,1.23vw,18px)/1.15 var(--body);
+ text-transform:uppercase;letter-spacing:.11em;
+}
+.hero-limit:before,.hero-limit:after{content:"";width:.4em;height:.4em;background:var(--peach);transform:rotate(45deg)}
 .hero-intro{font:500 clamp(24px,2.15vw,33px)/1.1 var(--serif);text-wrap:balance;max-width:19em;margin:clamp(10px,1.8svh,22px) auto 0;color:#fff}
 .hero-list{display:grid;gap:clamp(7px,1.2svh,14px);justify-items:start;width:fit-content;max-width:17.45em;margin:clamp(21px,3.4svh,42px) auto 0;padding:0;list-style:none;text-align:left;font:400 clamp(17px,1.43vw,21px)/1.35 var(--body)}
 .hero-list li{display:grid;grid-template-columns:1em 1fr;align-items:baseline;gap:.57em;text-wrap:balance}
 .hero-list li:before{content:"";width:.64em;height:.33em;transform:rotate(-45deg) translateY(-.12em);border-left:2px solid var(--peach);border-bottom:2px solid var(--peach);display:block;align-self:start;margin-top:.36em}
-.hero .hero-apply{width:min(100%,374px);gap:16px;margin-top:clamp(22px,3.5svh,41px);font:700 18px/1.1 var(--body);letter-spacing:.085em;min-height:55px}
+.hero .hero-apply{width:min(100%,var(--hero-bar,374px));gap:16px;margin-top:clamp(22px,3.5svh,41px);font:700 18px/1.1 var(--body);letter-spacing:.085em;min-height:55px}
 .hero-apply:focus-visible{outline-color:var(--cream)}
-.deposit-fine{font-size:clamp(14px,1.05vw,16px);line-height:1.4;max-width:396px;color:#cdd2db;margin:13px auto 0;text-wrap:pretty}
 @media(min-width:741px) and (max-width:1000px){
  .hero-inner{width:94%;min-height:clamp(660px,86svh,790px)}
  .hero-photo{left:72%}
  .hero:after{background:linear-gradient(90deg,var(--navy),#0c1322eb 30%,#0c132252 53%,transparent 64%,transparent 88%,#0c132244),linear-gradient(0deg,var(--navy),transparent 6%)}
- .hero-copy{width:50%}
+ .hero-copy{width:50%;--hero-bar:330px}
  .hero-intro{font-size:23px}
  .hero-list{font-size:17px}
- .hero .hero-apply{width:min(100%,330px)}
 }
 @media(min-width:1600px){
  .hero-photo{left:calc(50% + 256px)}
@@ -84,13 +88,12 @@ main a.button{font:700 17px/1.2 var(--body);letter-spacing:.075em}
  .hero h1{font-size:clamp(28px,8.4vw,41px);text-shadow:0 2px 8px #050910}
  .hero-logo{width:clamp(93px,26.5vw,128px)}
  .hero-inner{width:min(calc(100% - 38px),460px);min-height:0;padding:var(--start) 0 24px}
- .hero-copy{width:100%;padding:0}
+ .hero-copy{width:100%}
  .hero-offer{font-size:clamp(57px,19.3vw,94px);text-shadow:0 2px 13px rgb(5 9 16 / .24)}
  .hero-offer span{font-size:clamp(14px,4.1vw,20px);letter-spacing:.1em}
- .hero-intro{font-size:clamp(22px,5.85vw,27px);margin:10px auto 0;max-width:16em;line-height:1.12}
+ .hero-intro{font-size:clamp(22px,5.85vw,27px);margin:clamp(11px,1.8svh,16px) auto 0;max-width:16em;line-height:1.12}
  .hero-list{font-size:clamp(16px,4.4vw,19px);margin-top:clamp(17px,2.55svh,24px);gap:8px;line-height:1.3}
  .hero .hero-apply{margin-top:clamp(18px,2.9svh,26px);min-height:54px}
- .deposit-fine{font-size:14px;margin-top:12px;line-height:1.38;max-width:355px;text-wrap:balance}
 }
 @media(min-width:485px) and (max-width:740px){
  .hero-photo{mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent),linear-gradient(#000 65%,transparent);mask-composite:intersect}
@@ -101,7 +104,6 @@ main a.button{font:700 17px/1.2 var(--body);letter-spacing:.075em}
  .hero-intro{font-size:21px}
  .hero-list{font-size:16px;gap:6px;margin-top:15px}
  .hero .hero-apply{margin-top:17px;min-height:50px}
- .deposit-fine{font-size:13px;margin-top:10px}
 }
 @media(max-width:360px) and (max-height:600px){
  .hero{--start:38svh}
@@ -363,7 +365,7 @@ html:has(:is(#session-offer,#offer-apply,#how-title,#included-title):target){scr
  #expect-title{grid-template-columns:38% 38%}
  #expect-title span{padding-bottom:1em}
  #expect-title em{font-size:.74em;padding-top:1.1em}
- .offer .price{font-size:clamp(36px,10vw,57px)}
+ .offer .price{font-size:min(10vw,57px)}
  .offer .price em{font-size:1.45em}
  .offer-condition{font-size:17px}
 }

@@ -11,12 +11,12 @@
   [hero.querySelector('.hero-logo'),      .46,-.31, 8, .02,.54],
   [hero.querySelector('.hero-offer span'),-.11,-.49,-3, .02,.45],
   [hero.querySelector('.hero-offer b'),  -.83,-.09,-5, .00,.41],
+  [hero.querySelector('.hero-limit'),    -.67, .19,-4, .035,.47],
   [hero.querySelector('.hero-intro'),     .79, .04, 4, .03,.45],
   [bullets[0],                          -.72, .09,-6, .05,.48],
   [bullets[1],                           .74, .19, 6, .07,.51],
   [bullets[2],                          -.51, .38,-4, .09,.54],
-  [hero.querySelector('.hero-apply'),     .42, .46, 5, .08,.52],
-  [hero.querySelector('.deposit-fine'),  -.12, .53,-3, .055,.51]
+  [hero.querySelector('.hero-apply'),     .42, .46, 5, .08,.52]
  ];
  const cover=hero.querySelector('.hero-photo img');
  let previousOpening=null,openingTouch=null;

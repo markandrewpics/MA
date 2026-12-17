@@ -21,9 +21,13 @@ function visit(href, privacy = {}, blocked = false) {
 test('both pages serve the invitation before scripts run and keep pricing in the offer', () => {
   for (const dir of ['content-days', 'content-days-2']) {
     const html = readFileSync(dir + '/index.html', 'utf8');
-    assert.match(html, /Limited to 5 women in Michiana\./);
-    assert.match(html, /class="hero-offer" data-headline="invite"><span>Be part of our<\/span> <b>Content Day!<\/b>[\s\S]+<script src="\/content-days\/headline\.js\?v=invite"><\/script>[\s\S]+<iframe /);
-    assert.doesNotMatch(html, /Your \$499 session fee/);
+    const hero = html.match(/<section class="hero"[^>]*>([\s\S]*?)<\/section>/)[1];
+    assert.match(hero, /class="hero-offer" data-headline="invite"><span>Be a Part of Our<\/span> <b>Content Day!<\/b><\/strong>\s*<p class="hero-limit">Limited to 5 Women<\/p>/);
+    assert.match(hero, /<li>See your edited pictures same day<\/li>[\s\S]*class="button hero-apply" href="#apply">Apply Now/);
+    assert.doesNotMatch(hero, /Michiana|deposit|\$99|\$499/i);
+    assert.match(html, /<script src="\/content-days\/headline\.js\?v=invite"><\/script>[\s\S]+<iframe /);
+    assert.match(html, /id="session-offer">Your \$499 session fee <em>is on us<\/em>/);
+    assert.match(html, /class="terms-note">A \$99 deposit secures your date/);
     assert.match(html, /You get[\s\S]+We cover the full \$499 cost of your session/);
   }
 });
