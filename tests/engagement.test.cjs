@@ -157,3 +157,14 @@ test('expanded campaign routes preserve playback measurement and label the varia
   assert.equal(visit({pathname:'/american-beauty/other/'}).scripts.length,0);
   assert.equal(visit({pathname:'/american-beauty/experience/',privacy:{globalPrivacyControl:true}}).scripts.length,0);
 });
+
+test('casting-call tracking recognizes only the two new routes and respects privacy signals', () => {
+  for (const dir of ['content-days','content-days-2']) {
+    const pathname = '/' + dir + '/casting-call/';
+    const v = visit({pathname, nativeApplication:true});
+    assert.equal(v.scripts.length,1);
+    assert.ok(v.calls.some(c => c[1] === 'landing_variant' && c[2] === (dir.endsWith('-2') ? 'scroll-only' : 'animated')));
+    assert.equal(visit({pathname: pathname+'other/'}).scripts.length,0);
+    assert.equal(visit({pathname,privacy:{globalPrivacyControl:true}}).scripts.length,0);
+  }
+});

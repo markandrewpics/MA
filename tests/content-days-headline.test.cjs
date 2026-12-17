@@ -78,3 +78,24 @@ test('privacy choices and restricted history still work', () => {
   }
   assert.equal(visit(paid, {}, true).href, paid);
 });
+
+test('casting call uses a separate paid destination and keeps the shared application and videos', () => {
+  for (const dir of ['content-days','content-days-2']) {
+    const original = readFileSync(dir + '/index.html','utf8');
+    const html = readFileSync(dir + '/casting-call/index.html','utf8');
+    const top = html.slice(0,html.indexOf('</section>'));
+    assert.doesNotMatch(top, /price|pricing|\$[0-9]|chalk-x/i);
+    assert.match(top, /data-headline="casting"><span>Michiana Boudoir<\/span> <b>Casting Call<\/b>/);
+    assert.equal(top.match(/<li>/g).length,4);
+    assert.match(top, /Professional wardrobe styling.*Full pose coaching.*Same-day viewing.*own personal glam squad/s);
+    assert.match(top, /Limited to 5 Women/);
+    assert.deepEqual(html.match(/<video[^>]*>/g),original.match(/<video[^>]*>/g));
+    assert.equal(html.slice(html.indexOf('<dialog'),html.indexOf('</dialog>')),original.slice(original.indexOf('<dialog'),original.indexOf('</dialog>')));
+    assert.match(html, /Only \$99 to book your shoot/);
+    const url = 'https://www.markandrewboudoir.com/'+dir+'/casting-call/';
+    assert.equal(visit(url).href,url);
+    const paid = url + '?fl_test=dec26_casting_' + (dir.endsWith('-2') ? 'scroll' : 'animated') + '_a1&utm_source=ig';
+    assert.equal(visit(paid + '&fl_headline=invite').href,paid+'&fl_headline=casting');
+    assert.equal(visit(paid, { doNotTrack:'1' }).href,paid);
+  }
+});

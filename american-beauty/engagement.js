@@ -3,7 +3,7 @@
   'use strict';
   const allowedHosts = ['www.markandrewboudoir.com', 'markandrewboudoir.com'];
   const route = window.location.pathname.match(/^\/(american-beauty|birthday-boudoir|50-off-boudoir)(?:\/(experience))?(?:\/(?:index\.html)?)?$/)
-    || window.location.pathname.match(/^\/(content-days)(-2)?(?:\/(?:index\.html)?)?$/);
+    || window.location.pathname.match(/^\/(content-days)(-2)?(?:\/casting-call)?(?:\/(?:index\.html)?)?$/);
   const campaign = route?.[1];
   if (!campaign || !allowedHosts.includes(window.location.hostname)) return;
   if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
@@ -36,12 +36,15 @@
   };
   if (campaign === 'content-days') {
     const headline = document.querySelectorAll('.hero-offer')[0]?.dataset.headline;
-    if (headline === 'invite' || headline === 'waived') {
+    if (headline === 'invite' || headline === 'waived' || headline === 'casting') {
       send('set', 'headline_variant', headline);
       send('set', 'first_look_test', variant + '_' + headline);
       // Opening the dialog measures interest. Only a HighLevel receipt counts as an entry.
       for (const link of document.querySelectorAll('a[href="#apply"]')) {
-        link.addEventListener('click', () => once('application_open'));
+        link.addEventListener('click', () => {
+          if (link.classList?.contains('hero-apply')) once('hero_apply');
+          once('application_open');
+        });
       }
       if (window.location.hash === '#apply') once('application_open');
     }
