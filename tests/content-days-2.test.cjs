@@ -20,7 +20,7 @@ test('both published layouts open the same live application with distinct URLs',
     assert.equal((page.match(/href="#apply"/g)||[]).length,7);
     assert.doesNotMatch(page,/preview|original-form|content-days-(?:test|simple)\/|form-action 'none'/i);
     for (const [,url] of page.matchAll(/(?:src|srcset|href|poster)="(\/[^"]+)"/g)) {
-      assert.ok(existsSync(join(site,url)),url);
+      assert.ok(existsSync(join(site,url.split(/[?#]/, 1)[0])),url);
     }
   }
   assert.doesNotMatch(html,/noindex/);
