@@ -18,7 +18,7 @@
   [bullets[1],                           .74, .19, 6, .07,.51],
   [bullets[2],                          -.51, .38,-4, .09,.54],
   [bullets[3],                           .65, .32, 4, .07,.49],
-  [hero.querySelector('.glam-note'),     -.29, .41,-3, .08,.53],
+  [hero.querySelector('.hero-welcome'),     -.29, .41,-3, .08,.53],
   [hero.querySelector('.hero-apply'),     .42, .46, 5, .08,.52]
  ].filter(([node])=>node);
  const cover=hero.querySelector('.hero-photo img');
