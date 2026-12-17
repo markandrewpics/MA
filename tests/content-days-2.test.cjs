@@ -59,7 +59,7 @@ test('the confidence quote, floral portrait and $499 offer lead straight into ap
   assert.match(quote, /<span>You don’t have to<\/span> <span>show up confident,<\/span>/);
   const offer=html.slice(html.indexOf('<div class="offer">'),html.indexOf('<section class="how"'));
   assert.doesNotMatch(offer,/laughing between poses|purchased separately/i);
-  assert.match(offer,/Apply Now<\/a>\s*<p class="terms-note">A \$99 deposit secures your date and goes toward any images you purchase\.<\/p>\s*<p class="artist-note">Hair and makeup can be arranged with one of our incredible artists\.<\/p>\s*<\/div>/);
+  assert.match(offer,/Apply Now<\/a>\s*<p class="terms-note">Only \$99 to book your shoot\.<\/p>\s*<p class="artist-note">Hair and makeup can be arranged with one of our incredible artists\.<\/p>\s*<\/div>/);
   const order = [
     '</video>', 'id="what-to-expect"', 'show up confident,', 'you just have to <span>show up.',
     'floral-backdrop', '<span>What</span> <em>to Expect</em>', 'Your $499 session fee <em>is on us</em>',

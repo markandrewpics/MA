@@ -11,6 +11,7 @@
   [hero.querySelector('.hero-logo'),      .46,-.31, 8, .02,.54],
   [hero.querySelector('.hero-offer span'),-.11,-.49,-3, .02,.45],
   [hero.querySelector('.hero-offer b'),  -.83,-.09,-5, .00,.41],
+  [hero.querySelector('.hero-pricing'),   .64,-.24, 4, .01,.43],
   [hero.querySelector('.hero-limit'),    -.67, .19,-4, .035,.47],
   [hero.querySelector('.hero-intro'),     .79, .04, 4, .03,.45],
   [bullets[0],                          -.72, .09,-6, .05,.48],

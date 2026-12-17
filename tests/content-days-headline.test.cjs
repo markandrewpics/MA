@@ -18,18 +18,32 @@ function visit(href, privacy = {}, blocked = false) {
   return new URL(location.href);
 }
 
-test('both pages serve the invitation before scripts run and keep pricing in the offer', () => {
+test('both invitations show the booking price above the limit and keep credit terms in the form', () => {
   for (const dir of ['content-days', 'content-days-2']) {
     const html = readFileSync(dir + '/index.html', 'utf8');
     const hero = html.match(/<section class="hero"[^>]*>([\s\S]*?)<\/section>/)[1];
-    assert.match(hero, /class="hero-offer" data-headline="invite"><span>Be a Part of Our<\/span> <b>Content Day!<\/b><\/strong>\s*<p class="hero-limit">Limited to 5 Women<\/p>/);
+    assert.match(hero, /class="hero-offer" data-headline="invite"><span>Be a Part of Our<\/span> <b>Content Day!<\/b><\/strong>\s*<p class="hero-pricing"/);
+    const price = hero.match(/<p class="hero-pricing"[^>]*>[\s\S]*?<\/p>\s*<p class="hero-limit">Limited to 5 Women<\/p>/)[0];
+    assert.match(price, /<s>\$499<svg class="chalk-x"[\s\S]*class="price-arrow"[\s\S]*<strong>\$99<\/strong> <span class="book-label">to book<\/span>/);
     assert.match(hero, /<li>See your edited pictures same day<\/li>[\s\S]*class="button hero-apply" href="#apply">Apply Now/);
-    assert.doesNotMatch(hero, /Michiana|deposit|\$99|\$499/i);
+    assert.doesNotMatch(hero, /Michiana|deposit/i);
+    assert.doesNotMatch(html, /credit|goes toward|returned as|money back/i);
+    assert.match(html, /<p>Only \$99 to book your shoot<\/p>/);
+    assert.match(html, /Only \$99 to book your shoot\. Images and products are sold separately/);
     assert.match(html, /<script src="\/content-days\/headline\.js\?v=invite"><\/script>[\s\S]+<iframe /);
     assert.match(html, /id="session-offer">Your \$499 session fee <em>is on us<\/em>/);
-    assert.match(html, /class="terms-note">A \$99 deposit secures your date/);
+    assert.match(html, /class="terms-note">Only \$99 to book your shoot\./);
     assert.match(html, /You get[\s\S]+We cover the full \$499 cost of your session/);
   }
+});
+
+test('the chalk cross draws in two strokes and respects both motion opt-outs', () => {
+  const shared = readFileSync('content-days/style.css','utf8');
+  const simple = readFileSync('content-days-2/style.css','utf8');
+  assert.match(shared, /@media\(prefers-reduced-motion:no-preference\)\{\s*\.hero-pricing \.chalk-x path\{[^}]*animation:draw-chalk/);
+  assert.match(shared, /\.chalk-x g\+g path\{animation-delay:/);
+  assert.match(simple, /\*,\*::before,\*::after\{animation:none!important/);
+  assert.match(readFileSync('content-days/landing.js','utf8'), /hero\.querySelector\('\.hero-pricing'\)/);
 });
 
 test('both paid layouts always attribute the invitation and preserve ad parameters and deep links', () => {
