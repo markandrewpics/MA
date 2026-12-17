@@ -79,7 +79,7 @@ test('privacy choices and restricted history still work', () => {
   assert.equal(visit(paid, {}, true).href, paid);
 });
 
-test('casting call uses a separate paid destination and keeps the shared application and videos', () => {
+test('casting call uses a separate paid destination and uses its own quiz and keeps the shared videos', () => {
   for (const dir of ['content-days','content-days-2']) {
     const original = readFileSync(dir + '/index.html','utf8');
     const html = readFileSync(dir + '/casting-call/index.html','utf8');
@@ -90,12 +90,27 @@ test('casting call uses a separate paid destination and keeps the shared applica
     assert.match(top, /Professional wardrobe styling.*Full pose coaching.*Same-day viewing.*own personal glam squad/s);
     assert.match(top, /Limited to 5 Women/);
     assert.deepEqual(html.match(/<video[^>]*>/g),original.match(/<video[^>]*>/g));
-    assert.equal(html.slice(html.indexOf('<dialog'),html.indexOf('</dialog>')),original.slice(original.indexOf('<dialog'),original.indexOf('</dialog>')));
-    assert.match(html, /Only \$99 to book your shoot/);
+    assert.match(html, /data-form-id="1KJC3LgtTtFisib5aaY9"/);
+    assert.doesNotMatch(original, /1KJC3LgtTtFisib5aaY9|casting-call\/quiz/);
+    assert.doesNotMatch(html, /jT2zQKCHCvFvNbdhFY3U|\$499|Only \$99|Regularly|Apply Now/i);
+    assert.match(html, /selected and choose to book, you’ll be charged a \$99 holding deposit/);
+    assert.equal(html.match(/Take the quiz <small>to see if you are eligible<\/small>/g).length,6);
+    assert.match(html, /<dialog id="apply"[^>]+data-clarity-mask="true"/);
     const url = 'https://www.markandrewboudoir.com/'+dir+'/casting-call/';
     assert.equal(visit(url).href,url);
     const paid = url + '?fl_test=dec26_casting_' + (dir.endsWith('-2') ? 'scroll' : 'animated') + '_a1&utm_source=ig';
     assert.equal(visit(paid + '&fl_headline=invite').href,paid+'&fl_headline=casting');
     assert.equal(visit(paid, { doNotTrack:'1' }).href,paid);
   }
+});
+
+test('casting quiz is limited to its own form and the CTA rotates with reduced-motion support', () => {
+  const js = readFileSync('content-days/casting-call/quiz.js','utf8');
+  for (const path of ['/widget/form/jT2zQKCHCvFvNbdhFY3U','/content-days/','/content-days-2/']) {
+    runInNewContext(js, {location:{pathname:path}});
+  }
+  assert.doesNotMatch(js,/localStorage|sessionStorage|fetch\(|XMLHttpRequest|\.checked\s*=[^=]/);
+  const css = readFileSync('content-days/casting-call/style.css','utf8');
+  assert.match(css, /prefers-reduced-motion:no-preference[\s\S]*casting-nudge 5s ease-in-out 5s infinite/);
+  assert.match(css, /@keyframes casting-nudge[\s\S]*rotate:-[\d.]+deg[\s\S]+rotate:[\d.]+deg/);
 });

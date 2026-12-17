@@ -1,0 +1,32 @@
+@import url('/content-days/native-steps.css');
+#_builder-form[data-first-look] .standard-radio-container{
+ position:relative;display:flex!important;align-items:center;gap:10px;margin:0 0 8px!important;
+ padding:11px 12px!important;border:1px solid var(--fl-line);border-radius:8px;background:#151f31
+}
+#_builder-form[data-first-look] .standard-radio-container label{
+ font:450 16px/1.28 var(--fl-sans)!important;color:var(--fl-cream)!important;
+ white-space:normal;cursor:pointer;margin:0!important;padding:0!important
+}
+.standard-radio-container label:after{content:"";position:absolute;inset:0}
+#_builder-form[data-first-look] .standard-radio-container input{
+ width:18px!important;height:18px!important;flex:0 0 18px;accent-color:var(--fl-peach);margin:0!important
+}
+#_builder-form #fl-answers button.picked,
+#_builder-form[data-first-look] .standard-radio-container:has(:checked){border-color:var(--fl-peach);background:#2c2530}
+#_builder-form #fl-answers button.leave{background:none;border:none;color:#ccd0d9;font-size:15px!important;justify-content:center}
+#fl-answers button.leave:after{display:none}
+#_builder-form[data-first-look] .standard-checkbox-container label,
+#_builder-form[data-first-look] .quiz-notice{font:400 14px/1.35 var(--fl-sans)!important;color:#d4dbe8!important}
+#_builder-form[data-first-look] .quiz-notice{margin:6px 0!important}
+#_builder-form[data-first-look] button[type=submit]{background:#c33239!important;color:white!important}
+#_builder-form[data-quiz="loading"] .fl-progress div{background:linear-gradient(100deg,#f09a69,#fff0d9,#f09a69);background-size:200% 100%}
+@media(prefers-reduced-motion:no-preference){
+ #_builder-form[data-quiz="loading"] .fl-progress div{animation:gather .9s ease-in-out}
+}
+@keyframes gather{from{background-position:100% 0}to{background-position:-100% 0}}
+#_builder-form[data-quiz="contact"] .fl-progress{margin-bottom:12px}
+#_builder-form[data-quiz="contact"] #fl-title{margin-bottom:9px!important}
+#_builder-form[data-quiz="contact"] #fl-hint{margin-bottom:12px!important;line-height:1.3!important}
+#form-builder #_builder-form[data-quiz="contact"] .form-control{margin-bottom:9px!important}
+#_builder-form[data-quiz="contact"] .standard-radio-container{padding:9px 11px!important}
+#_builder-form[data-quiz="contact"] .form-builder--btn-submit{margin-top:0!important}
