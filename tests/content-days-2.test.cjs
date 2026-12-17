@@ -45,7 +45,7 @@ test('six reels share four headings, with the floral portrait first in The Photo
   assert.match(scenes[4][2], /Seeing the photographs for the first time/);
 });
 
-test('the confidence quote, floral portrait and $499 offer lead straight into applicant selection', () => {
+test('the confidence quote, floral portrait and $99 booking offer lead straight into applicant selection', () => {
   const hero = html.match(/<ul class="hero-list">([\s\S]*?)<\/ul>/)[1];
   assert.match(hero, /<li>See your edited pictures same day<\/li>/);
   assert.match(html, /<p>See the artwork we created, same day of the photo shoot<\/p>/);
@@ -62,7 +62,7 @@ test('the confidence quote, floral portrait and $499 offer lead straight into ap
   assert.match(offer,/Apply Now<\/a>\s*<p class="terms-note">Only \$99 to book your shoot\.<\/p>\s*<p class="artist-note">Hair and makeup can be arranged with one of our incredible artists\.<\/p>\s*<\/div>/);
   const order = [
     '</video>', 'id="what-to-expect"', 'show up confident,', 'you just have to <span>show up.',
-    'floral-backdrop', '<span>What</span> <em>to Expect</em>', 'Your $499 session fee <em>is on us</em>',
+    'floral-backdrop', '<span>What</span> <em>to Expect</em>', 'Regularly <s>$499</s> <em>$99 to book</em>',
     'class="terms-note"', 'class="artist-note"', 'id="how-title"'
   ].map(text=>html.lastIndexOf(text));
   assert.ok(order.every((n,i)=>n>=0 && (i===0 || n>order[i-1])));
@@ -71,7 +71,7 @@ test('the confidence quote, floral portrait and $499 offer lead straight into ap
 test('applicants can read how selection works and what the shoot includes', () => {
   const selection=html.match(/<section class="how"[^>]*>([\s\S]*?)<\/section>/)[1];
   const content=selection.replace(/<[^>]+>/g,'').trim().replace(/\s+/g,' ');
-  assert.equal(content, "How We Are Selecting Applicants Tell us a little bit about yourself. There's no payment to apply. If your entry looks like a good fit, we'll let you know within 24 hours of your entry and arrange a phone consultation to go over all the details: collection pricing, your comfort level for behind the scenes, and available dates. If you decide to book, your $99 deposit will secure your date. You approve all images and footage before we share it. Apply Now");
+  assert.equal(content, "How We Are Selecting Applicants Tell us a little bit about yourself. There's no payment to apply. If your entry looks like a good fit, we'll let you know within 24 hours of your entry and arrange a phone consultation to go over all the details: collection pricing, your comfort level for behind the scenes, and available dates. If you decide to book, it’s $99 to secure your date. You approve all images and footage before we share them. Apply Now");
   assert.doesNotMatch(selection,/red-lace-lingerie-kneeling/);
   assert.match(html, /id="included-title">Here's what's included <span>with your photo shoot\.<\/span><\/h2>\s*<div class="included-grid">/);
   assert.doesNotMatch(html, /How it works|The experience includes|what we’ll put together for you/i);

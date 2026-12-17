@@ -31,11 +31,15 @@ test('both invitations show the booking price above the limit and keep credit te
     assert.doesNotMatch(hero, /Michiana|deposit/i);
     assert.doesNotMatch(html, /credit|goes toward|returned as|money back/i);
     assert.match(html, /<p>Only \$99 to book your shoot<\/p>/);
-    assert.match(html, /Only \$99 to book your shoot\. Images and products are sold separately/);
+    const faq = html.slice(html.indexOf('What’s included, and what do I pay for?')).split('</details>')[0];
+    assert.match(faq, /no charge to apply.*\$99 instead of the usual \$499 to book your shoot.*Images and products are sold separately/);
+    assert.doesNotMatch(html, /waiv|on us|we cover|complimentary|free (session|shoot)|deposit/i);
+    assert.match(html, /If you decide to book, it’s \$99 to secure your date/);
+    assert.match(html, /Choose your favorites to purchase for yourself or as a gift/);
     assert.match(html, /<script src="\/content-days\/headline\.js\?v=invite"><\/script>[\s\S]+<iframe /);
-    assert.match(html, /id="session-offer">Your \$499 session fee <em>is on us<\/em>/);
+    assert.match(html, /id="session-offer">Regularly <s>\$499<\/s> <em>\$99 to book<\/em>/);
     assert.match(html, /class="terms-note">Only \$99 to book your shoot\./);
-    assert.match(html, /You get[\s\S]+We cover the full \$499 cost of your session/);
+    assert.match(html, /You get[\s\S]+Book your shoot for \$99 instead of the usual \$499/);
   }
 });
 

@@ -26,17 +26,18 @@ test('all calls to action use one masked native dialog and preserve the form rec
  assert.doesNotMatch(page, /preview-form|Test preview|bts-reels|application-gallery/);
  assert.equal((page.match(/<iframe\b/g) || []).length, 1);
  assert.match(page, /<dialog id="apply"[^>]*data-clarity-mask="true">[\s\S]*?<iframe src="https:\/\/link\.disruptormarketing\.io\/widget\/form\/jT2zQKCHCvFvNbdhFY3U"/);
- assert.match(page, /data-consent-version="2026-12-11-native-v4"/);
+ assert.match(page, /data-consent-version="2026-12-17-native-v5"/);
  assert.match(page, /src="https:\/\/link\.disruptormarketing\.io\/js\/form_embed\.js"/);
  assert.match(page, /src="\/american-beauty\/engagement\.js"/);
 });
 
-test('filming offers three choices and replaces the question with the fee requirement on hesitation', () => {
+test('filming offers three choices and replaces the question with the $99 offer requirements on hesitation', () => {
  const script = readFileSync(join(__dirname,'../content-days/native-steps.js'),'utf8');
  const choices = script.match(/const choices = \[([\s\S]+?)\]\.map/)[1];
  assert.deepEqual([...choices.matchAll(/\['([^']+)',/g)].map(match => match[1]),
   ['Yes, I’m interested','Maybe, let’s talk','Probably not']);
- assert.match(script, /heading\.textContent = mode === 'comfort'\s*\? 'Filming and sharing behind-the-scenes footage is required for your session fee to be waived\.'\s*: current\.title/);
+ assert.match(script, /heading\.textContent = mode === 'comfort'\s*\? 'The \$99 Content Day offer requires filming and sharing behind-the-scenes footage\.'\s*: current\.title/);
+ assert.doesNotMatch(script, /waiv|complimentary|on us|free (session|shoot)/i);
  assert.match(script, /We’ll only share footage you approve\./);
  assert.match(script, /Are you still interested\?<\/h3>\s*<button[^>]*>Yes, let’s talk<\/button>/);
 });

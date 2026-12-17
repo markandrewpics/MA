@@ -61,7 +61,7 @@
    <div id="fl-answers"></div>
    <div id="fl-comfort" hidden>
     <p>On our first call we’ll talk about what feels comfortable for you.</p>
-    <p>For the footage after you shoot, we’ll have the final say on what we share. We’ll only share footage you approve.</p>
+    <p>After your shoot, you’ll have the final say. We’ll only share footage you approve.</p>
     <h3 tabindex="-1">Are you still interested?</h3>
     <button type="button" class="fl-action">Yes, let’s talk</button>
    </div>`);
@@ -115,7 +115,7 @@
    progress.setAttribute('aria-valuenow',step+1);
    progress.firstElementChild.style.width = 100*(step+1)/steps.length + '%';
    heading.textContent = mode === 'comfort'
-    ? 'Filming and sharing behind-the-scenes footage is required for your session fee to be waived.'
+    ? 'The $99 Content Day offer requires filming and sharing behind-the-scenes footage.'
     : current.title;
    hint.textContent = current.hint || '';
    hint.hidden = !current.hint;
