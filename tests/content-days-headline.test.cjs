@@ -93,7 +93,9 @@ test('casting call uses a separate paid destination and uses its own quiz and ke
     assert.match(html, /data-form-id="1KJC3LgtTtFisib5aaY9"/);
     assert.doesNotMatch(original, /1KJC3LgtTtFisib5aaY9|casting-call\/quiz/);
     assert.doesNotMatch(html, /jT2zQKCHCvFvNbdhFY3U|\$499|Only \$99|Regularly|Apply Now/i);
-    assert.match(html, /selected and choose to book, you’ll be charged a \$99 holding deposit/);
+    assert.match(html, /selected and choose to book, a \$99 deposit secures your spot/);
+    assert.match(html,/You can get the \$99 refunded or put it toward any images/);
+    assert.doesNotMatch(html,/goes toward any images you purchase/);
     assert.equal(html.match(/Take the quiz <small>to see if you are eligible<\/small>/g).length,6);
     assert.match(html, /<dialog id="apply"[^>]+data-clarity-mask="true"/);
     const url = 'https://www.markandrewboudoir.com/'+dir+'/casting-call/';
