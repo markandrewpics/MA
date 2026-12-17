@@ -121,7 +121,7 @@ main{
  main{--screen:100dvh;--stride:clamp(340px,65svh,760px)}
 }
 .walkthrough{
- --travel:8;
+ --travel:5;
  --height:min(50vh,111vw,742px);
  --width:calc(var(--height) * 2 / 3);
  --gilt:#f4ae83;

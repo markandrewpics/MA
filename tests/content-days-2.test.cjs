@@ -25,22 +25,24 @@ test('both published layouts open the same live application with distinct URLs',
   }
   assert.doesNotMatch(html,/noindex/);
   assert.match(plain,/noindex/);
-  assert.equal((html.match(/<video muted playsinline loop/g)||[]).length,9);
+  assert.equal((html.match(/<video muted playsinline loop/g)||[]).length,6);
   assert.doesNotMatch(html, /<video[^>]+controls/);
   assert.doesNotMatch(plain,/landing\.js/);
   assert.match(plain,/src="\/content-days-2\/reels\.js"/);
 });
 
-test('the nine reels share four headings, with six clips in The Photoshoot', () => {
+test('six reels share four headings, with the floral portrait first in The Photoshoot', () => {
   const titles = [...html.matchAll(/<h2 class="stage-heading" id="step-(\d)">(.+?)<\/h2>/g)];
   assert.deepEqual(titles.map(([,id,heading])=>[id,heading.replace(/<[^>]+>/g,' ').trim().replace(/\s+/g,' ')]), [
     ['1','Step 01 Planning the Photoshoot'], ['2','Step 02 The Photoshoot'],
     ['3','Step 03 Your same-day Reveal'], ['4','Step 04 · Optional Your Album']
   ]);
   const scenes = [...html.matchAll(/<article class="scene" data-step="(\d)"[^>]*>([\s\S]*?)<\/article>/g)];
-  assert.deepEqual(scenes.map(([,step])=>step), ['1','2','2','2','2','2','2','3','4']);
-  assert.match(scenes[6][2], /From the studio to a finished photograph/);
-  assert.match(scenes[7][2], /Seeing the photographs for the first time/);
+  assert.deepEqual(scenes.map(([,step])=>step), ['1','2','2','2','3','4']);
+  assert.match(scenes[1][2], /From the studio to a finished photograph/);
+  assert.match(scenes[1][2], /From pose to finished portrait[\s\S]+Edited images ready the same day/);
+  assert.match(animated('style.css'), /--travel:5;/);
+  assert.match(scenes[4][2], /Seeing the photographs for the first time/);
 });
 
 test('the confidence quote, floral portrait and $499 offer lead straight into applicant selection', () => {
@@ -76,7 +78,7 @@ test('applicants can read how selection works and what the shoot includes', () =
   assert.doesNotMatch(html, /How it works|The experience includes|what we’ll put together for you/i);
 });
 
-test('both pages use the same offer and application, with a shorter scroll-only walkthrough', () => {
+test('both layouts keep the same six clips, captions, deep links, offer and application', () => {
   const beforeGuide = page => page.slice(page.indexOf('<body>'), page.indexOf('</dialog>'));
   const afterGuide = page => page.slice(page.indexOf('<section class="expect"'));
   assert.equal(beforeGuide(plain),beforeGuide(html));
@@ -84,14 +86,18 @@ test('both pages use the same offer and application, with a shorter scroll-only 
   const get = (page,pattern) => [...page.matchAll(pattern)].map(m=>m[1]);
   const headings = /class="(?:guide|step)-name">(.+?)<\/span>/g;
   assert.deepEqual(get(plain,headings),get(html,headings));
-  // The first reel is planning. Keep Photoshoot clips 1, 3 and 6, then the reveal and album.
-  const subset = [0,1,3,6,7,8];
-  for (const pattern of [/src="([^"]+\.mp4)"/g, /class="(?:(?:clip|stage)-points|(?:stage-points )?album-copy)">(.+?)<\/(?:p|ul)>/g]) {
-    const all = get(html,pattern);
-    const scrollOnly = get(plain,pattern);
-    assert.equal(all.length,9);
-    assert.deepEqual(scrollOnly,subset.map(i=>all[i]));
+  const clips = /src="[^"]+\/([^/"]+)\.mp4"/g;
+  const expected = ['C35ac9iuOjr','DVmgnh2DvsD','DgXeumixKYj','DVJX20_ESC8','C2uV-7zuacF','C_JXuHzPKXb'];
+  const captions = /class="(?:(?:clip|stage)-points|(?:stage-points )?album-copy)">(.+?)<\/(?:p|ul)>/g;
+  for (const page of [html, plain]) {
+    assert.deepEqual(get(page, clips), expected);
+    assert.equal(get(page, captions).length, expected.length);
+    assert.doesNotMatch(page, /DY0ChPnTTB5|DfaA7mBzr8h|DZsaHVcx5DY|Lighting tailored to your look|A slight shift of your hips|A few moments filmed on set/);
   }
+  assert.deepEqual(get(plain,captions), get(html,captions));
+  const reelIds = ['1','7','2','4','8','9'];
+  assert.deepEqual(get(plain, /<figure id="reel-(\d+)"/g), reelIds);
+  assert.deepEqual(get(html, /data-reel="(\d+)"/g), reelIds);
   assert.deepEqual(plain.split('<section class="guide-step"').slice(1).map(part=>(part.match(/<video /g)||[]).length),[1,3,1,1]);
 });
 

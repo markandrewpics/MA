@@ -384,8 +384,9 @@
  }
  function route(){
   measure();
-  const m=location.hash.match(/^#reel-([1-9])$/);
-  if(m)jump(Number(m[1])-1+lead);
+  // Reel links refer to the same clip on both layouts even after reordering.
+  const target=films.findIndex(f=>location.hash==='#reel-'+f.node.dataset.reel);
+  if(target!==-1)jump(target+lead);
   else if(location.hash==='#opening'&&!reduced.matches){
    interrupt();
    window.scrollTo({top:0,behavior:'instant'});
@@ -436,7 +437,7 @@
  addEventListener('pointerup',e=>{if(e.pointerType!=='touch') release()},{passive:true});
  addEventListener('pointercancel',e=>{if(e.pointerType!=='touch') release()},{passive:true});
  // Own only a single upward swipe that starts on the opening offer. Native
- // momentum can otherwise carry the page several reels beyond the planning film.
+ // momentum can otherwise carry the page several reels beyond the first film.
  addEventListener('touchstart',e=>{
   interrupt();touching=true;
   if(!stride||reduced.matches||dialog.open||e.touches?.length!==1||
