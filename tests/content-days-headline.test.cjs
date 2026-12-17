@@ -22,10 +22,12 @@ test('both invitations show the booking price above the limit and keep credit te
   for (const dir of ['content-days', 'content-days-2']) {
     const html = readFileSync(dir + '/index.html', 'utf8');
     const hero = html.match(/<section class="hero"[^>]*>([\s\S]*?)<\/section>/)[1];
-    assert.match(hero, /class="hero-offer" data-headline="invite"><span>Be a Part of Our<\/span> <b>Content Day!<\/b><\/strong>\s*<p class="hero-pricing"/);
+    assert.match(hero, /class="hero-offer" data-headline="invite"><span>Be a Part of Our<\/span> <b>Content Day!<\/b><\/strong>\s*<a class="button hero-apply" href="#apply">Apply Now[\s\S]*?<\/a>\s*<p class="hero-pricing"/);
     const price = hero.match(/<p class="hero-pricing"[^>]*>[\s\S]*?<\/p>\s*<p class="hero-limit">Limited to 5 Women<\/p>/)[0];
     assert.match(price, /<s>\$499<svg class="chalk-x"[\s\S]*class="price-arrow"[\s\S]*<strong>\$99<\/strong> <span class="book-label">to book<\/span>/);
-    assert.match(hero, /<li>See your edited pictures same day<\/li>[\s\S]*class="button hero-apply" href="#apply">Apply Now/);
+    assert.equal((hero.match(/href="#apply"/g) || []).length, 1);
+    assert.match(hero, /<p class="hero-intro">Exclusive pricing in exchange for us filming behind-the-scenes content\.<\/p>/);
+    assert.match(hero, /<li>See your edited pictures same day<\/li>/);
     assert.doesNotMatch(hero, /Michiana|deposit/i);
     assert.doesNotMatch(html, /credit|goes toward|returned as|money back/i);
     assert.match(html, /<p>Only \$99 to book your shoot<\/p>/);
@@ -37,11 +39,11 @@ test('both invitations show the booking price above the limit and keep credit te
   }
 });
 
-test('the chalk cross draws in two strokes and respects both motion opt-outs', () => {
+test('the chalk cross waits 1.5 seconds, draws two strokes and respects both motion opt-outs', () => {
   const shared = readFileSync('content-days/style.css','utf8');
   const simple = readFileSync('content-days-2/style.css','utf8');
-  assert.match(shared, /@media\(prefers-reduced-motion:no-preference\)\{\s*\.hero-pricing \.chalk-x path\{[^}]*animation:draw-chalk/);
-  assert.match(shared, /\.chalk-x g\+g path\{animation-delay:/);
+  assert.match(shared, /@media\(prefers-reduced-motion:no-preference\)\{\s*\.hero-pricing \.chalk-x path\{[^}]*animation:draw-chalk [^}]* 1\.5s backwards/);
+  assert.match(shared, /\.chalk-x g\+g path\{animation-delay:1\.84s/);
   assert.match(simple, /\*,\*::before,\*::after\{animation:none!important/);
   assert.match(readFileSync('content-days/landing.js','utf8'), /hero\.querySelector\('\.hero-pricing'\)/);
 });
