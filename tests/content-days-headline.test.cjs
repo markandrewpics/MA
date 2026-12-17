@@ -126,3 +126,41 @@ test('casting quiz is limited to its own form and the CTA rotates with reduced-m
   assert.match(css, /prefers-reduced-motion:no-preference[\s\S]*casting-nudge 5s ease-in-out 5s infinite/);
   assert.match(css, /@keyframes casting-nudge[\s\S]*rotate:-[\d.]+deg[\s\S]+rotate:[\d.]+deg/);
 });
+
+test('casting links start on the landing page even with #apply, while original applications keep direct links', () => {
+  const launcher = readFileSync('content-days/application.js','utf8');
+  for (const casting of [true, false]) {
+    const url = new URL(paid.replace('/content-days/', casting ? '/content-days/casting-call/' : '/content-days/'));
+    const events = {};
+    const link = { setAttribute() {}, addEventListener(type, fn) { events[type] = fn; } };
+    const dialog = {
+      querySelector(key) {
+        if (key === 'iframe') return {src: 'https://example.com/form'};
+        if (key === '.quiz-exit') return casting ? {} : null;
+        return {addEventListener() {}};
+      },
+      addEventListener() {},
+      open: false,
+      showModal() { this.open = true; }
+    };
+    runInNewContext(launcher, {
+      URL, location: url, setTimeout() {},
+      history: { replaceState(_state, _title, path) { url.href = new URL(path, url).href; } },
+      window: { addEventListener(type, fn) { events[type] = fn; } },
+      document: {
+        getElementById: () => dialog, querySelector: () => link,
+        querySelectorAll: key => key === 'video' ? [] : [link]
+      }
+    });
+    assert.equal(dialog.open, !casting);
+    if (casting) {
+      assert.equal(url.hash, '');
+      assert.equal(url.search, new URL(paid).search);
+      url.hash = '#apply';
+      events.hashchange();
+      assert.equal(dialog.open, false);
+      events.click({preventDefault() {}});
+      assert.equal(dialog.open, true);
+    }
+  }
+});

@@ -52,7 +52,15 @@
   fallback.hidden = loading.hidden = true;
   dialog.scrollTop = 0;
  });
- const visit = () => { if (location.hash === '#apply') open(document.querySelector('.hero-apply')); };
+ const visit = () => {
+  if (location.hash !== '#apply') return;
+  // Older preview links included #apply. Only a visitor action opens a quiz.
+  if (casting) {
+   history.replaceState(history.state, '', location.pathname + location.search);
+   return;
+  }
+  open(document.querySelector('.hero-apply'));
+ };
  window.addEventListener('hashchange', visit);
  visit();
 })();
