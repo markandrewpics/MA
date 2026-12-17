@@ -1,5 +1,5 @@
-// Loaded by the casting-call form only. HighLevel owns all answer fields,
-// validation, submission and the success message. No answers leave the form.
+// HighLevel owns the full entry. Save just the contact step separately so
+// an abandoned quiz never becomes a completed application.
 (() => {
  'use strict';
  const form = '1KJC3LgtTtFisib5aaY9';
@@ -24,11 +24,15 @@
   const submit = send?.querySelector('button[type=submit]');
   const nameInput = first?.querySelector('input'), emailInput = email?.querySelector('input[type=email]');
   const tel = phone?.querySelector('input[type=tel]');
+  const figure = {id:'NNeTeDiHRjUDCxyCoFJS',title:'How would you describe your figure?',hint:'Choose the closest fit, or tap “I’m not sure.”',count:7};
+  // Previously cached copies of the native widget do not have the new field.
+  const hasFigure = !!row(figure.id);
   const questions = [
-   {id:'wj7GSreUaAGwEd260dKS',title:'Have you ever modeled before?',hint:'Five quick questions to see if our casting call is a fit.',count:3},
+   {id:'wj7GSreUaAGwEd260dKS',title:'Have you ever modeled before?',hint:'A few quick questions to see if our casting call is a fit.',count:3},
    {id:'kQc2wKS1MB7llkaLe5Dl',title:'How old are you?',count:5},
-   {id:'X2QP5dk3FjX8aUOlhsEd',title:'Can we share photos and behind-the-scenes footage from your shoot?',hint:'We’d love to show other women what it’s like in the studio. You approve what we post.',count:3},
+   {id:'X2QP5dk3FjX8aUOlhsEd',title:'Can we share photos and behind-the-scenes footage from your shoot?',hint:'Sharing is required for this casting call. You choose what we share after you see your pictures.',count:3},
    {id:'ChmT8OVlhvrl5pCxXe4Y',title:'What style would you love to try?',hint:'Pick the look that feels most like you.',count:6},
+   ...(hasFigure ? [figure] : []),
    {id:'P9wRuHb8N0gRxesxdQbq',title:'How often do you do your hair and makeup?',hint:'Tell us about your everyday routine.',count:4}
   ];
   for (const q of questions) {
@@ -45,7 +49,7 @@
   if (sharing.inputs.some(input=>!input)) return false;
   const check = hold?.querySelector('input[type=checkbox]');
   const preferences = contact?.querySelectorAll('input[type=radio]');
-  if (!submit || !nameInput || (email && !emailInput) || !tel || !check || preferences?.length !== 2) return false;
+  if (!submit || !nameInput || !emailInput || !tel || !check || preferences?.length !== 2) return false;
 
   const panel = document.createElement('div');
   panel.innerHTML = '<div class="fl-status"><span id="fl-stage"></span><span id="fl-count"></span></div>'+
@@ -67,31 +71,45 @@
    panel.prepend(logo);
   }
   const bottom = document.createElement('div');
-  bottom.innerHTML = '<button type="button" class="fl-action">Continue <span aria-hidden="true">→</span></button><button type="button" id="fl-back">← Back</button>';
+  bottom.innerHTML = '<button type="button" class="fl-action">Continue <span aria-hidden="true">→</span></button>';
   const legal = document.createElement('div');
-  legal.innerHTML = '<p class="quiz-notice">Mark Andrew Boudoir may call or text with your results. Promotions are optional. <a id="fl-privacy" href="'+host+'/privacy-policy/" target="_blank" rel="noopener">Privacy notice</a></p><p id="fl-error" role="alert"></p>';
+  // Format the original native option without changing its stored value.
+  const termsLabel=hold.querySelector('.standard-checkbox-container label');
+  const terms=check.value.match(/^(.+?secure my spot\.) (\(.+?\)) (After the photo shoot,.+)$/);
+  if (terms && termsLabel) {
+   termsLabel.textContent=terms[1];
+   const aside=document.createElement('span');
+   aside.className='deposit-note';
+   aside.textContent=terms[2];
+   termsLabel.append(aside,document.createTextNode(terms[3]));
+  }
+  const permissionNote = document.createElement('p');
+  permissionNote.className = 'quiz-notice';
+  permissionNote.textContent = 'Mark Andrew Boudoir may contact me by email, phone or text.';
+  legal.innerHTML = '<p class="quiz-notice"><a id="fl-privacy" href="'+host+'/privacy-policy/" target="_blank" rel="noopener">Privacy notice</a></p><p id="fl-error" role="alert"></p>';
   fields.before(panel);
   fields.after(bottom);
   // Keep the native submit control last, including in keyboard navigation.
   // The native editor can append new fields after the submit button.
-  if (email) first.after(email);
+  first.after(email);
+  email.after(permissionNote,contact);
   fields.append(legal,send);
   root.dataset.firstLook = 'casting';
   const get = selector => root.querySelector(selector);
   const title = get('#fl-title'), hint = get('#fl-hint'), answers = get('#fl-answers');
-  const back = get('#fl-back'), progress = get('.fl-progress'), error = get('#fl-error');
+  const progress = get('.fl-progress'), error = get('#fl-error');
   const next = bottom.querySelector('.fl-action');
   nameInput.autocomplete = 'given-name';
-  if (emailInput) emailInput.autocomplete = 'email';
+  emailInput.autocomplete = 'email';
   tel.autocomplete = 'tel';
   contact.classList.add('fl-question');
   hold.classList.add('fl-question');
   contact.setAttribute('role','radiogroup');
   contact.setAttribute('aria-label','What would you like to hear about?');
-  // Four is the contact break. The other five slides each map to one native answer.
+  // Slide four captures contact details. Only the final button submits a quiz.
   const slides = [...questions.slice(0,3), null, ...questions.slice(3)];
-  const details = [first,email].filter(Boolean);
-  const finalRows = [phone,contact,hold,send];
+  const details = [first,email,permissionNote,contact];
+  const finalRows = [phone,hold,send];
   const hiddenRows = [...fields.querySelectorAll('[id^="el_'+form+'_html_"]'),...questions.map(q=>row(q.id))];
   for (const el of hiddenRows) el.style.setProperty('display','none','important');
   let step = 0, mode, pending, timer, statusTimer;
@@ -100,6 +118,11 @@
    'No, never':['That’s exactly who we’re looking for!', 'Don’t worry. We’ll pose you from head to toe, right down to where to put your hands.'],
    'A little':['You’ve got a head start!', 'We’ll build on what felt good last time and guide you through each pose.'],
    'Yes, often':['That’s perfect!', 'You’re already one step ahead of the curve.'],
+   '18–24':['Perfect!', 'We photograph women ages 18 and up.'],
+   '25–29':['This is the perfect time for a boudoir shoot.', 'You’re going to love looking back at these pictures over the years.'],
+   '30–55':['You’re in the perfect age range.', 'Most of the women we photograph are between 30 and 55.'],
+   '56–64':['Fantastic!', 'We photograph women of all ages. There’s no upper age limit for a boudoir shoot.'],
+   '65+':['We’d love to photograph you.', 'There’s no upper age limit. We’ll plan the shoot around your style and comfort.'],
    'Soft and romantic':['Soft and romantic.', 'Think window light, soft fabrics and a quiet moment just for you.'],
    'Bold and edgy':['Let’s go bold.', 'We can play with deep shadows, strong poses and a little attitude.'],
    'Cute and flirty':['Let’s have some fun.', 'We’ll give you room to move, laugh and let your playful side show.'],
@@ -112,7 +135,9 @@
    'I usually go natural':'A natural look photographs beautifully. We’ll keep it true to you.'
   };
   function feedback(index, value) {
-   if (index===1) return ['You’re in the right place.', 'We photograph women ages 18 and up. We’ll plan your shoot around what you love.'];
+   if (slides[index]===figure) return value==='I’m not sure'
+    ? ['That’s perfectly fine.', 'You don’t need a label. We work with women of all figures and will help you find outfits and poses you love.']
+    : ['Perfect! The more variety, the better.', 'We photograph women of all figures. We’ll help you choose outfits and poses that feel like you.'];
    if (index===2) return ['You have the final say.', 'After the shoot, we’ll only share the photos and clips you approve in writing.'];
    return replies[value] || ['Got it!', 'We’ll keep that in mind as we plan your shoot.'];
   }
@@ -136,19 +161,21 @@
    mode = state || (index===3 ? 'details' : 'ask');
    step = index;
    const done = mode==='contact', stopped = mode==='exit', waiting = mode==='loading';
+   const privateOffer = mode==='private';
    const q = slides[index];
    visibility(details,mode==='details');
    visibility(finalRows,done);
    visibility([legal],done || mode==='details');
-   legal.querySelector('p').hidden = !done;
+   legal.querySelector('p').hidden = mode!=='details';
    answers.replaceChildren();
    error.textContent = '';
-   back.hidden = (index===0 && mode==='ask') || waiting;
    next.hidden = mode!=='feedback' && mode!=='details';
    const count = Math.min(index+1,slides.length);
-   get('#fl-stage').textContent = stopped ? 'Casting call' : done ? 'One last step' : 'Eligibility quiz';
-   get('#fl-count').textContent = stopped ? '' : done || waiting ? 'Quiz complete' : count+' of '+slides.length;
-   progress.hidden = stopped;
+   get('#fl-stage').textContent = privateOffer ? 'Private sessions' : stopped ? 'Casting call' : done ? 'One last step' : 'Eligibility quiz';
+   get('#fl-count').textContent = (privateOffer || stopped) ? '' : done || waiting ? 'Quiz complete' : count+' of '+slides.length;
+   progress.hidden = stopped || privateOffer || done;
+   root.toggleAttribute('data-figure',q===figure && mode==='ask');
+   progress.setAttribute('aria-valuemax',slides.length);
    progress.setAttribute('aria-valuenow',count);
    progress.firstElementChild.style.width = (100*count/slides.length)+'%';
    root.dataset.quiz = mode;
@@ -173,12 +200,17 @@
     [title.textContent,hint.textContent] = feedback(index,answer);
    } else if (mode==='permission') {
     title.textContent = 'You have the final say.';
-    hint.textContent = 'After your shoot, you’ll review the photos and behind-the-scenes clips with us. We’ll only share what you approve in writing. Are you comfortable with that?';
-    button('Yes, that’s okay',()=>advance(pending));
-    button('I’m no longer interested',()=>show(2,'exit'));
+    hint.textContent = 'Sharing content from the photo shoot is required for this casting call. After the shoot, you’ll see your images and decide which photos and behind-the-scenes clips we can share. Would you still like to learn more?';
+    button('Yes, I’d like to learn more',()=>advance(pending));
+    button('No, I’m no longer interested',()=>show(2,'private'));
+   } else if (privateOffer) {
+    title.textContent = 'Interested in a private photo shoot?';
+    hint.textContent = 'Your photos and behind-the-scenes footage stay private. We’ll only share them with you and anyone you approve.';
+    button('Yes, tell me about a private shoot',()=>location.replace('https://link.disruptormarketing.io/widget/form/GrSqRX2Aa3JbXHOlAiJ0'));
+    button('No, thank you',()=>show(2,'exit'));
    } else if (mode==='details') {
     title.textContent = 'Let’s put a name to your entry.';
-    hint.textContent = emailInput ? 'Add your first name and email, then we’ll get back to your quiz.' : 'Add your first name, then we’ll get back to your quiz.';
+    hint.textContent = 'We’ll save your name and email as you go, even if you don’t finish the quiz.';
    } else if (stopped) {
     title.textContent = index===1 ? 'This casting call is for adults 18+.' : 'Thanks for letting us know.';
     hint.textContent = 'Your entry hasn’t been sent.';
@@ -188,12 +220,12 @@
     hint.textContent = replies[answer] || 'We’ll plan your look together.';
     statusTimer=setTimeout(()=>{
      title.textContent = 'Checking your answers…';
-     // Validate locally. The team receives the answers only after submission.
+     // Only the final native submission sends the complete answers.
      verifyAnswers();
     },1800);
     timer=setTimeout(()=>{if (verifyAnswers()) show(slides.length,'contact');},6000);
    } else if (done) {
-    title.textContent = 'Congrats! Your entry looks great.';
+    title.textContent = 'Congrats, your entry looks great!';
     hint.textContent = 'Our team will take one last look and contact you within 24 hours. What’s the best number to reach you?';
    }
    hint.hidden = !hint.textContent;
@@ -213,14 +245,16 @@
   }
   function checkDetails() {
    let invalid, message;
-   if (!nameInput.value.trim()) {
+   if (!validName()) {
     invalid = nameInput;
     message = 'Please enter your first name.';
-   } else if (emailInput && (!emailInput.validity.valid || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailInput.value.trim()))) {
+   } else if (!validEmail()) {
     invalid = emailInput;
     message = 'Please enter a valid email address.';
+   } else if (preference()==='pending') {
+    invalid = preferences[0];
+    message = 'Please choose which updates you’d like.';
    } else return true;
-   if (mode!=='details') show(3);
    error.textContent = message;
    invalid.focus();
    return false;
@@ -230,10 +264,76 @@
    if (missing!==-1) {show(missing); return false;}
    return checkDetails();
   }
-  next.onclick = ()=>{
-   if (mode==='feedback' || (mode==='details' && checkDetails())) show(step+1);
+  const validName=()=>/^[^<>\x00-\x1f]{1,80}$/.test(nameInput.value.trim());
+  const validEmail=()=>emailInput.validity.valid && emailInput.value.trim().length<=254 &&
+   /^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(emailInput.value.trim());
+  function preference() {
+   const input=[...preferences].find(r=>r.checked);
+   if (!input) return 'pending';
+   return /promotions/i.test(input.value) ? 'offers' : 'results';
+  }
+
+  // Save only completed contact fields. Serialize edits so a previous choice
+  // cannot overwrite a newer one. Nothing is stored in the URL or browser storage.
+  const contactPayload=()=>JSON.stringify({firstName:nameInput.value.trim(),email:emailInput.value.trim(),preference:preference()});
+  let saved='', pendingSave=null, idle, continuing=false;
+  function scheduleSave(event) {
+   clearTimeout(idle);
+   if (mode==='details') idle=setTimeout(saveDetails,event?.type==='input'?1800:450);
+  }
+  async function saveDetails() {
+   clearTimeout(idle);
+   if (mode!=='details' || !validName() || !validEmail()) return false;
+   const payload=contactPayload();
+   if (pendingSave) {
+    if (pendingSave.payload===payload) return pendingSave.task;
+    await pendingSave.task;
+    return saveDetails();
+   }
+   if (saved===payload) return true;
+   const task=fetch(host+'/api/casting-intake',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:payload,credentials:'omit',
+    keepalive:true,referrerPolicy:'no-referrer',signal:AbortSignal.timeout?.(16000)
+   }).then(async response=>{
+    if (!response.ok || (await response.json()).ok!==true) return false;
+    saved=payload;
+    return true;
+   }).catch(()=>false).finally(()=>{pendingSave=null;});
+   pendingSave={payload,task};
+   return task;
+  }
+  function flush() { if (mode==='details') void saveDetails(); }
+  // Leaving the email field, choosing a preference or leaving the page can
+  // all finish this step. Do not transmit an address on every keystroke.
+  for (const el of [nameInput,emailInput]) {
+   el.addEventListener('input',scheduleSave);
+   el.addEventListener('blur',scheduleSave);
+   el.addEventListener('change',scheduleSave);
+  }
+  contact.addEventListener('change',scheduleSave);
+  window.addEventListener('pagehide',flush);
+  document.addEventListener('visibilitychange',()=>{if (document.hidden) flush();});
+  next.onclick = async ()=>{
+   if (mode==='feedback') return show(step+1);
+   if (mode!=='details' || continuing) return;
+   if (!checkDetails()) { flush(); return; }
+   continuing=true;
+   next.disabled=true;
+   next.textContent='Saving…';
+   const ok=await saveDetails();
+   continuing=false;
+   next.disabled=false;
+   next.textContent='Continue →';
+   if (!checkDetails()) return;
+   if (!ok) {
+    error.textContent='We couldn’t confirm your details were saved. Please try again.';
+    return;
+   }
+   if (saved!==contactPayload()) {
+    return next.click();
+   }
+   show(step+1);
   };
-  back.onclick = ()=>show(['ask','details','contact'].includes(mode) ? step-1 : step);
   root.addEventListener('input',()=>{error.textContent='';});
   root.addEventListener('keydown',e=>{
    if (e.key==='Escape') notify('first-look-close');
@@ -255,13 +355,14 @@
     e.stopImmediatePropagation();
    }
    else if (!tel.value.trim()) stop('Please enter your phone number.',tel);
-   else if (![...preferences].some(r=>r.checked)) stop('Please choose what you’d like to hear about.',preferences[0]);
    else if (!check.checked) stop('Please confirm you understand the holding deposit.',check);
   }
   root.addEventListener('click',e=>{if(submit.contains(e.target))validate(e);},true);
   root.addEventListener('submit',validate,true);
   window.addEventListener('message',e=>{
-   if (e.source!==parent || !parents.includes(e.origin) || e.data?.type!=='first-look-open') return;
+   if (e.source!==parent || !parents.includes(e.origin)) return;
+   if (e.data?.type==='casting-exit') return flush();
+   if (e.data?.type!=='first-look-open') return;
    notify('first-look-ready');
    title.focus({preventScroll:true});
   });

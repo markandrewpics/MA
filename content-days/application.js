@@ -3,6 +3,7 @@
  const dialog = document.getElementById('apply');
  const application = () => dialog.querySelector('iframe');
  const origin = new URL(application().src).origin;
+ const casting = !!dialog.querySelector('.quiz-exit');
  const loading = dialog.querySelector('.form-loading');
  const fallback = dialog.querySelector('.required-note');
  let ready = false;
@@ -30,11 +31,20 @@
  dialog.querySelector('button').addEventListener('click', () => dialog.close());
  dialog.addEventListener('close', () => {
   clearTimeout(timer);
+  if (casting) application()?.contentWindow?.postMessage({type:'casting-exit'},origin);
   opener?.focus({preventScroll:true});
   if (location.hash === '#apply') history.replaceState(history.state, '', location.pathname + location.search);
  });
  window.addEventListener('message', e => {
   if (e.origin !== origin || e.source !== application()?.contentWindow) return;
+  if (casting && e.data?.type === 'private-inquiry-ready') {
+   dialog.setAttribute('aria-label','Private photo shoot inquiry');
+   dialog.querySelector('.quiz-exit').textContent='Close';
+   application().title='Private photo shoot inquiry';
+   application().style.height='730px';
+   dialog.scrollTop=0;
+   return;
+  }
   if (e.data?.type === 'first-look-close' && dialog.open) dialog.close();
   if (e.data?.type !== 'first-look-ready') return;
   ready = true;

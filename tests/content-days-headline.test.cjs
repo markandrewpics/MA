@@ -93,8 +93,12 @@ test('casting call uses a separate paid destination and uses its own quiz and ke
     assert.match(html, /data-form-id="1KJC3LgtTtFisib5aaY9"/);
     assert.doesNotMatch(original, /1KJC3LgtTtFisib5aaY9|casting-call\/quiz/);
     assert.doesNotMatch(html, /jT2zQKCHCvFvNbdhFY3U|\$499|Only \$99|Regularly|Apply Now/i);
-    assert.match(html, /selected and choose to book, a \$99 deposit secures your spot/);
-    assert.match(html,/You can get the \$99 refunded or put it toward any images/);
+    assert.match(html, /We’re looking for <em>5 women<\/em>/);
+    assert.match(html, /selected and choose to book your photo shoot, a \$99 deposit secures your spot/);
+    assert.match(html, /After the photo shoot, you can choose a refund of your deposit or use it toward your purchase/);
+    assert.match(html, /Images are purchased separately after the photo shoot/);
+    assert.doesNotMatch(html, /aria-label="Close quiz"/);
+    assert.match(html,/you can get the \$99 refunded or put it toward any images/);
     assert.doesNotMatch(html,/goes toward any images you purchase/);
     assert.equal(html.match(/Take the quiz <small>to see if you are eligible<\/small>/g).length,6);
     assert.match(html, /<dialog id="apply"[^>]+data-clarity-mask="true"/);
@@ -111,7 +115,13 @@ test('casting quiz is limited to its own form and the CTA rotates with reduced-m
   for (const path of ['/widget/form/jT2zQKCHCvFvNbdhFY3U','/content-days/','/content-days-2/']) {
     runInNewContext(js, {location:{pathname:path}});
   }
-  assert.doesNotMatch(js,/localStorage|sessionStorage|fetch\(|XMLHttpRequest|\.checked\s*=[^=]/);
+  assert.doesNotMatch(js,/localStorage|sessionStorage|XMLHttpRequest|\.checked\s*=[^=]|fl-back|← Back/);
+  assert.equal(js.match(/fetch\(/g).length,1);
+  assert.match(js,/fetch\(host\+'\/api\/casting-intake'/);
+  assert.match(js,/firstName:nameInput.value.trim\(\),email:emailInput.value.trim\(\),preference:preference\(\)/);
+  assert.match(js,/GrSqRX2Aa3JbXHOlAiJ0/);
+  assert.match(js,/NNeTeDiHRjUDCxyCoFJS/);
+  for (const age of ['18–24','25–29','30–55','56–64','65+']) assert.ok(js.includes("'"+age+"':["));
   const css = readFileSync('content-days/casting-call/style.css','utf8');
   assert.match(css, /prefers-reduced-motion:no-preference[\s\S]*casting-nudge 5s ease-in-out 5s infinite/);
   assert.match(css, /@keyframes casting-nudge[\s\S]*rotate:-[\d.]+deg[\s\S]+rotate:[\d.]+deg/);
