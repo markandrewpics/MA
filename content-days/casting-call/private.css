@@ -1,0 +1,12 @@
+@import url('/content-days/native-steps.css');
+#_builder-form[data-first-look="private"] .private-intro h2{
+ margin:0 0 10px!important;font:600 clamp(26px,7vw,34px)/1.1 var(--fl-serif)!important;color:var(--fl-cream)!important
+}
+#_builder-form[data-first-look="private"] .private-intro p{
+ margin:0 0 14px!important;font:400 17px/1.35 var(--fl-sans)!important;color:var(--fl-cream)!important
+}
+#_builder-form[data-first-look="private"] .private-intro p:last-child{
+ color:#c8d2e3!important;font-size:14px!important
+}
+#_builder-form[data-first-look="private"] a{font:400 14px var(--fl-sans)!important;color:var(--fl-peach)!important}
+#_builder-form[data-first-look="private"] button[type=submit]{background:#c33239!important;color:white!important}
