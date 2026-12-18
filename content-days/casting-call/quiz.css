@@ -1,4 +1,9 @@
 @import url('/content-days/native-steps.css');
+#_builder-form[data-first-look] .fl-status{gap:8px}
+#fl-count{white-space:nowrap}
+@media(max-width:340px){
+ #fl-stage{letter-spacing:.065em;font-size:12px}
+}
 #_builder-form[data-first-look] .standard-radio-container{
  position:relative;display:flex!important;align-items:center;gap:10px;margin:0 0 8px!important;
  padding:11px 12px!important;border:1px solid var(--fl-line);border-radius:8px;background:#151f31

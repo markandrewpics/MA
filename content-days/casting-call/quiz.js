@@ -74,7 +74,7 @@
   // Previously cached copies of the native widget do not have the new field.
   const hasFigure = !!row(figure.id);
   const questions = [
-   {id:'wj7GSreUaAGwEd260dKS',title:'Have you ever modeled before?',hint:'A few quick questions to see if our casting call is a fit.',count:3},
+   {id:'wj7GSreUaAGwEd260dKS',title:'Have you ever modeled before?',hint:'No experience needed. We’ll guide you through every pose.',count:3},
    {id:'kQc2wKS1MB7llkaLe5Dl',title:'How old are you?',count:5},
    {id:'X2QP5dk3FjX8aUOlhsEd',title:'Can we share photos and behind-the-scenes footage from your shoot?',hint:'Sharing is required for this casting call. You choose what we share after you see your pictures.',count:3},
    {id:'ChmT8OVlhvrl5pCxXe4Y',title:'What style would you love to try?',hint:'Pick the look that feels most like you.',count:6},
@@ -99,7 +99,7 @@
 
   const panel = document.createElement('div');
   panel.innerHTML = '<div class="fl-status"><span id="fl-stage"></span><span id="fl-count"></span></div>'+
-   '<div class="fl-progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="6"><div></div></div>'+
+   '<div class="fl-progress" role="progressbar" aria-label="Entry progress" aria-valuemin="0" aria-valuemax="6"><div></div></div>'+
    '<div class="fl-dial" hidden aria-hidden="true"><span class="fl-ring"></span><span class="fl-star">✦</span></div>'+
    '<h2 id="fl-title" tabindex="-1" aria-live="polite"></h2><p id="fl-hint"></p><div id="fl-answers"></div>';
   const dial = panel.querySelector('.fl-dial');
@@ -218,8 +218,8 @@
    error.textContent = '';
    next.hidden = mode!=='feedback' && mode!=='details';
    const count = Math.min(index+1,slides.length);
-   get('#fl-stage').textContent = privateOffer ? 'Private sessions' : stopped ? 'Casting call' : done ? 'One last step' : 'Eligibility quiz';
-   get('#fl-count').textContent = (privateOffer || stopped) ? '' : done || waiting ? 'Quiz complete' : count+' of '+slides.length;
+   get('#fl-stage').textContent = privateOffer ? 'Private sessions' : stopped ? 'Casting call' : done ? 'One last step' : 'Let’s get to know you';
+   get('#fl-count').textContent = (privateOffer || stopped) ? '' : count+' of '+slides.length;
    progress.hidden = stopped || privateOffer || done;
    root.toggleAttribute('data-figure',q===figure && mode==='ask');
    progress.setAttribute('aria-valuemax',slides.length);
@@ -258,11 +258,11 @@
     button('No, thank you',()=>show(2,'exit'));
    } else if (mode==='details') {
     title.textContent = 'Let’s put a name to your entry.';
-    hint.textContent = 'We’ll save your name and email as you go, even if you don’t finish the quiz.';
+    hint.textContent = 'We’ll save your name and email as you go, even if you don’t finish your entry.';
    } else if (stopped) {
     title.textContent = index===1 ? 'This casting call is for adults 18+.' : 'Thanks for letting us know.';
     hint.textContent = 'Your entry hasn’t been sent.';
-    if (parent!==window) button('Close quiz',()=>notify('first-look-close'));
+    if (parent!==window) button('Close',()=>notify('first-look-close'));
    } else if (waiting) {
     title.textContent = 'Gathering your results…';
     hint.textContent = replies[answer] || 'We’ll plan your look together.';
@@ -273,6 +273,9 @@
     },1800);
     timer=setTimeout(()=>{if (verifyAnswers()) show(slides.length,'contact');},6000);
    } else if (done) {
+    // Keep HighLevel’s submit button, validation and loading indicator intact.
+    const label = submit.querySelector('p');
+    if (label) label.textContent = 'Submit My Entry';
     title.textContent = 'Congrats, your entry looks great!';
     hint.textContent = 'Our team will take one last look and contact you within 24 hours. What’s the best number to reach you?';
    }

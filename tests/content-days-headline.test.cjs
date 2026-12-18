@@ -100,7 +100,10 @@ test('casting call uses a separate paid destination and uses its own quiz and ke
     assert.doesNotMatch(html, /aria-label="Close quiz"/);
     assert.match(html,/you can get the \$99 refunded or put it toward any images/);
     assert.doesNotMatch(html,/goes toward any images you purchase/);
-    assert.equal(html.match(/Take the quiz <small>to see if you are eligible<\/small>/g).length,6);
+    assert.equal(html.match(/<a class="button[^"]*"[^>]*href="#apply"[^>]*><span>I’m Interested!<\/span>/g).length,6);
+    assert.match(top,/Limited to 5 Women[\s\S]+aria-describedby="interest-note"[\s\S]+id="interest-note">Answer a few quick questions so we can get to know you\. No commitment required\./);
+    assert.doesNotMatch(html.replace(/<[^>]+>/g,''), /\bquiz\b|eligib/i);
+    assert.match(html,/<dialog id="apply" aria-label="Let’s get to know you"/);
     assert.match(html, /<dialog id="apply"[^>]+data-clarity-mask="true"/);
     const url = 'https://www.markandrewboudoir.com/'+dir+'/casting-call/';
     assert.equal(visit(url).href,url);
@@ -122,6 +125,9 @@ test('casting quiz is limited to its own form and the CTA rotates with reduced-m
   assert.match(js,/GrSqRX2Aa3JbXHOlAiJ0/);
   assert.match(js,/NNeTeDiHRjUDCxyCoFJS/);
   for (const age of ['18–24','25–29','30–55','56–64','65+']) assert.ok(js.includes("'"+age+"':["));
+  assert.match(js, /'Let’s get to know you'/);
+  assert.match(js, /label\.textContent = 'Submit My Entry'/);
+  assert.doesNotMatch(js, /Eligibility quiz|Quiz complete|Close quiz|finish the quiz|Quiz progress/i);
   const css = readFileSync('content-days/casting-call/style.css','utf8');
   assert.match(css, /prefers-reduced-motion:no-preference[\s\S]*casting-nudge 5s ease-in-out 5s infinite/);
   assert.match(css, /@keyframes casting-nudge[\s\S]*rotate:-[\d.]+deg[\s\S]+rotate:[\d.]+deg/);
