@@ -127,6 +127,26 @@ test('casting quiz is limited to its own form and the CTA rotates with reduced-m
   assert.match(css, /@keyframes casting-nudge[\s\S]*rotate:-[\d.]+deg[\s\S]+rotate:[\d.]+deg/);
 });
 
+test('the casting quiz draws six distinct figures by saved value and leaves unsure as text', () => {
+  const js = readFileSync('content-days/casting-call/quiz.js','utf8');
+  assert.match(js,/if \(q===figure\) illustrateFigure\(option,input\.value\)/);
+  const drawing = js.slice(js.indexOf('const outlines ='), js.indexOf('function start()'));
+  const illustrate = runInNewContext(drawing + '\nillustrateFigure');
+  const icons = new Set();
+  for (const value of ['Rectangle','Pear','Inverted triangle','Triangle','Hourglass','Diamond']) {
+    const button = {innerHTML:value, setAttribute(key, label) { this[key] = label; }};
+    illustrate(button,value);
+    assert.ok(button['aria-label'].startsWith(value+' — '));
+    assert.match(button.innerHTML,/^<svg [^>]*aria-hidden="true".*<path .*<\/svg>$/);
+    assert.equal(button.innerHTML.replace(/<[^>]+>/g,''),'');
+    icons.add(button.innerHTML);
+  }
+  assert.equal(icons.size,6);
+  const unsure = {innerHTML:'I’m not sure'};
+  illustrate(unsure,unsure.innerHTML);
+  assert.equal(unsure.innerHTML,'I’m not sure');
+});
+
 test('casting links start on the landing page even with #apply, while original applications keep direct links', () => {
   const launcher = readFileSync('content-days/application.js','utf8');
   for (const casting of [true, false]) {

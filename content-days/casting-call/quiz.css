@@ -66,11 +66,17 @@
 #form-builder #_builder-form[data-quiz="contact"] .form-control{margin-bottom:9px!important}
 #_builder-form[data-quiz="contact"] .standard-radio-container{padding:9px 11px!important}
 #_builder-form[data-quiz="contact"] .form-builder--btn-submit{margin-top:0!important}
-#_builder-form[data-figure] #fl-answers{grid-template-columns:1fr 1fr;gap:8px}
+#_builder-form[data-figure] #fl-title{margin-bottom:9px!important}
+#_builder-form[data-figure] #fl-hint{margin-bottom:12px!important;font-size:16px!important}
+#_builder-form[data-figure] #fl-answers{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #_builder-form[data-figure] #fl-answers button{
  padding:10px 8px!important;justify-content:center;text-align:center;font-size:16px!important
 }
-#_builder-form[data-figure] #fl-answers button:last-child{grid-column:1/-1}
+#_builder-form[data-figure] #fl-answers svg{
+ display:block;width:100%;height:clamp(78px,26vw,128px);pointer-events:none;
+ stroke:#ffbc94;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;fill:var(--fl-peach);fill-opacity:.17
+}
+#_builder-form[data-figure] #fl-answers button:not(:has(svg)){grid-column:1/-1}
 #_builder-form[data-figure] #fl-answers button:after{display:none}
 #_builder-form:is([data-quiz="private"],[data-quiz="exit"]) .fl-status{margin-bottom:14px}
 #_builder-form[data-quiz="details"] #fl-title{margin-bottom:8px!important}
