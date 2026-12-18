@@ -127,7 +127,7 @@ test('casting quiz is limited to its own form and the CTA rotates with reduced-m
   assert.match(css, /@keyframes casting-nudge[\s\S]*rotate:-[\d.]+deg[\s\S]+rotate:[\d.]+deg/);
 });
 
-test('the casting quiz draws six distinct figures by saved value and leaves unsure as text', () => {
+test('the casting quiz draws distinct gold symbols for the six saved shapes and leaves unsure as text', () => {
   const js = readFileSync('content-days/casting-call/quiz.js','utf8');
   assert.match(js,/if \(q===figure\) illustrateFigure\(option,input\.value\)/);
   const drawing = js.slice(js.indexOf('const outlines ='), js.indexOf('function start()'));
@@ -139,7 +139,12 @@ test('the casting quiz draws six distinct figures by saved value and leaves unsu
     assert.ok(button['aria-label'].startsWith(value+' — '));
     assert.match(button.innerHTML,/^<svg [^>]*aria-hidden="true".*<path .*<\/svg>$/);
     assert.equal(button.innerHTML.replace(/<[^>]+>/g,''),'');
-    icons.add(button.innerHTML);
+    const id = 'fl-gold-' + value.replaceAll(' ', '-');
+    assert.ok(button.innerHTML.includes('<linearGradient id="' + id + '"'));
+    assert.ok(button.innerHTML.includes('stroke="url(#' + id + ') #f6cd62"'));
+    const paths = [...button.innerHTML.matchAll(/<path d="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(paths.length,2);
+    icons.add(paths.join(' '));
   }
   assert.equal(icons.size,6);
   const unsure = {innerHTML:'I’m not sure'};

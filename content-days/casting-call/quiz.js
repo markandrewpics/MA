@@ -13,42 +13,51 @@
  sheet.rel = 'stylesheet';
  sheet.href = host + '/content-days/casting-call/quiz.css';
  document.head.append(sheet);
- // Draw each outline from the center of the neck to the inner thigh, then
- // mirror it. Use native values so reordering options cannot change an answer.
+ // Match the symbols to saved values, even if the form options move.
  const outlines = new Map([
   ['Pear', {
    description:'Rounded hips wider than the shoulders, with a defined waist',
-   contour:'C20 16 24 17 26 20 C24 27 22 29 25 34 C31 46 20 52 20 61 C20 71 38 77 38 96 Q38 108 33 122'
+   outline:'M50 26 C35 26 36 40 28 50 C22 57 17 62 17 72 C17 88 31 94 44 92 Q50 91 56 92 C69 94 83 88 83 72 C83 62 78 57 72 50 C64 40 65 26 50 26 Z',
+   detail:'M50 26 Q50 14 42 7 M49 20 Q55 4 76 7 Q68 23 49 20 M27 71 Q27 82 39 83'
   }],
   ['Diamond', {
    description:'Widest through the middle, tapering toward shoulders and hips',
-   contour:'C21 16 25 17 27 20 C25 27 23 30 26 35 C31 43 29 45 33 55 C41 74 31 82 30 96 Q29 110 26 122'
+   outline:'M3 30 L19 14 L50 10 L81 14 L97 30 L50 92 Z',
+   detail:'M3 30 L31 34 H69 L97 30 M19 14 L31 34 L50 18 L69 34 L81 14 L50 18 L19 14 M31 34 L50 92 L69 34'
   }],
   ['Hourglass', {
    description:'Similar shoulder and hip widths, with a defined waist',
-   contour:'C24 17 31 17 34 20 C31 27 27 29 30 35 C36 47 19 51 19 62 C19 73 34 78 34 95 Q34 109 30 122'
+   outline:'M19 8 H81 V15 H19 Z M19 85 H81 V92 H19 Z M25 15 C25 38 45 43 45 50 C45 57 25 62 25 85 M75 15 C75 38 55 43 55 50 C55 57 75 62 75 85',
+   detail:'M34 30 H66 M35 30 L50 44 L65 30 M50 50 V62 M31 78 L50 67 L69 78 Z'
   }],
   ['Triangle', {
    description:'Narrow shoulders, widening gradually toward the hips',
-   contour:'C19 16 22 18 23 20 C21 27 19 29 22 35 C26 43 22 47 25 57 C29 73 37 87 37 100 Q37 111 34 122'
+   outline:'M50 10 L95 88 H5 Z',
+   detail:'M50 10 V29 L21 79 H79 L50 29 M21 79 L5 88 M79 79 L95 88'
   }],
   ['Inverted triangle', {
    description:'Broad shoulders tapering to narrower hips',
-   contour:'C25 17 35 16 39 21 C35 27 31 29 32 35 C35 47 22 53 21 64 C20 74 25 83 25 95 Q25 108 22 122'
+   outline:'M5 12 H95 L50 90 Z',
+   detail:'M5 12 L21 21 H79 L50 71 L21 21 M95 12 L79 21 M50 71 V90'
   }],
   ['Rectangle', {
    description:'Similar widths at shoulders, waist and hips',
-   contour:'C22 17 27 17 30 20 C28 27 25 29 27 35 C31 44 26 52 26 63 C26 76 30 83 30 95 Q30 108 27 122'
+   outline:'M19 10 H81 V90 H19 Z',
+   detail:'M19 10 L28 19 H72 V81 H28 V19 M72 19 L81 10 M19 90 L28 81 M72 81 L81 90'
   }]
  ]);
  function illustrateFigure(button, value) {
   const shape = outlines.get(value);
-  if (!shape) return; // Leave the unsure option and any new choices as text.
+  if (!shape) return; // Keep the unsure option and any new choices as text.
   button.setAttribute('aria-label',value+' — '+shape.description);
-  const side = 'M0 4 H8 C8 11 9 14 15 15 '+shape.contour+' H3 Q2 108 0 105';
-  button.innerHTML = '<svg viewBox="-48 0 96 126" aria-hidden="true" focusable="false">'+
-   '<path d="'+side+'"/><path transform="scale(-1 1)" d="'+side+'"/>'+
-   '<path fill="none" d="M-15 22 Q-8 22 -4 25 M4 25 Q8 22 15 22"/></svg>';
+  const gold = 'fl-gold-'+value.replaceAll(' ','-');
+  button.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">'+
+   '<defs><linearGradient id="'+gold+'" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="90" y2="100">'+
+    '<stop stop-color="#d5a038"/><stop offset=".38" stop-color="#ffeb9e"/>'+
+    '<stop offset=".72" stop-color="#e5b347"/><stop offset="1" stop-color="#ffdc76"/>'+
+   '</linearGradient></defs><g stroke="url(#'+gold+') #f6cd62">'+
+    '<path d="'+shape.outline+'"/><path d="'+shape.detail+'" stroke-width="3"/>'+
+   '</g></svg>';
  }
  function start() {
   const root = document.querySelector('#_builder-form');

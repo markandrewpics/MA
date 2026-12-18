@@ -73,8 +73,8 @@
  padding:10px 8px!important;justify-content:center;text-align:center;font-size:16px!important
 }
 #_builder-form[data-figure] #fl-answers svg{
- display:block;width:100%;height:clamp(78px,26vw,128px);pointer-events:none;
- stroke:#ffbc94;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;fill:var(--fl-peach);fill-opacity:.17
+ display:block;width:88%;height:clamp(72px,22vw,108px);pointer-events:none;
+ stroke-width:3.7;stroke-linejoin:round;stroke-linecap:round;fill:none
 }
 #_builder-form[data-figure] #fl-answers button:not(:has(svg)){grid-column:1/-1}
 #_builder-form[data-figure] #fl-answers button:after{display:none}
