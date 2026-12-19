@@ -70,6 +70,9 @@
   const submit = send?.querySelector('button[type=submit]');
   const nameInput = first?.querySelector('input'), emailInput = email?.querySelector('input[type=email]');
   const tel = phone?.querySelector('input[type=tel]');
+  const story = row('HR6YITBtRUKmr725QMii');
+  const storyInput = story?.querySelector('textarea');
+  if (story && !storyInput) return false;
   const figure = {id:'NNeTeDiHRjUDCxyCoFJS',title:'How would you describe your figure?',hint:'Choose the closest fit, or tap “I’m not sure.”',count:7};
   // Previously cached copies of the native widget do not have the new field.
   const hasFigure = !!row(figure.id);
@@ -153,7 +156,16 @@
   contact.setAttribute('role','radiogroup');
   contact.setAttribute('aria-label','What would you like to hear about?');
   // Slide four captures contact details. Only the final button submits a quiz.
-  const slides = [...questions.slice(0,3), null, ...questions.slice(3)];
+  // Keep cached versions of the native form usable until the new field arrives.
+  const storyStep = {mode:'story'};
+  const slides = [...questions.slice(0,3), {mode:'details'}, ...(story ? [storyStep] : []), ...questions.slice(3)];
+  if (story) {
+   story.classList.add('fl-question');
+   storyInput.setAttribute('aria-labelledby','fl-title fl-hint');
+   storyInput.setAttribute('aria-describedby','fl-error');
+   storyInput.setAttribute('aria-required','true');
+   storyInput.placeholder = 'A sentence or two is plenty.';
+  }
   const details = [first,email,permissionNote,contact];
   const finalRows = [phone,hold,send];
   const hiddenRows = [...fields.querySelectorAll('[id^="el_'+form+'_html_"]'),...questions.map(q=>row(q.id))];
@@ -205,18 +217,19 @@
   function show(index, state, focus=true, answer) {
    clearTimeout(timer);
    clearTimeout(statusTimer);
-   mode = state || (index===3 ? 'details' : 'ask');
+   mode = state || slides[index]?.mode || 'ask';
    step = index;
    const done = mode==='contact', stopped = mode==='exit', waiting = mode==='loading';
    const privateOffer = mode==='private';
    const q = slides[index];
    visibility(details,mode==='details');
    visibility(finalRows,done);
-   visibility([legal],done || mode==='details');
+   if (story) visibility([story],mode==='story');
+   visibility([legal],done || mode==='details' || mode==='story');
    legal.querySelector('p').hidden = mode!=='details';
    answers.replaceChildren();
    error.textContent = '';
-   next.hidden = mode!=='feedback' && mode!=='details';
+   next.hidden = !['feedback','details','story'].includes(mode);
    const count = Math.min(index+1,slides.length);
    get('#fl-stage').textContent = privateOffer ? 'Private sessions' : stopped ? 'Casting call' : done ? 'One last step' : 'Let’s get to know you';
    get('#fl-count').textContent = (privateOffer || stopped) ? '' : count+' of '+slides.length;
@@ -259,6 +272,9 @@
    } else if (mode==='details') {
     title.textContent = 'Let’s put a name to your entry.';
     hint.textContent = 'We’ll save your name and email as you go, even if you don’t finish your entry.';
+   } else if (mode==='story') {
+    title.textContent = 'Tell us a little about yourself.';
+    hint.textContent = 'What makes you want to book a boudoir photo shoot?';
    } else if (stopped) {
     title.textContent = index===1 ? 'This casting call is for adults 18+.' : 'Thanks for letting us know.';
     hint.textContent = 'Your entry hasn’t been sent.';
@@ -310,8 +326,16 @@
    invalid.focus();
    return false;
   }
+  function checkStory() {
+   if (!storyInput || storyInput.value.trim()) return true;
+   if (mode!=='story') show(slides.indexOf(storyStep));
+   error.textContent = 'Please share a few words about why you’d love to do this shoot.';
+   storyInput.focus();
+   return false;
+  }
   function verifyAnswers() {
-   const missing = slides.findIndex(q=>q && chosen(q)<0);
+   if (!checkStory()) return false;
+   const missing = slides.findIndex(q=>q.inputs && chosen(q)<0);
    if (missing!==-1) {show(missing); return false;}
    return checkDetails();
   }
@@ -366,6 +390,10 @@
   document.addEventListener('visibilitychange',()=>{if (document.hidden) flush();});
   next.onclick = async ()=>{
    if (mode==='feedback') return show(step+1);
+   if (mode==='story') {
+    if (checkStory()) show(step+1);
+    return;
+   }
    if (mode!=='details' || continuing) return;
    if (!checkDetails()) { flush(); return; }
    continuing=true;

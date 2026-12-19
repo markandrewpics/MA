@@ -107,3 +107,9 @@
 #_builder-form[data-quiz="contact"] .deposit-note{
  display:block;margin:6px 0 10px!important;color:#c3ccdc!important;font:400 14px/1.38 var(--fl-sans)!important
 }
+
+#_builder-form[data-quiz="story"] #fl-title{margin-bottom:10px!important}
+#_builder-form[data-quiz="story"] textarea.form-control{
+ min-height:clamp(128px,28vh,192px)!important;margin-bottom:0!important;resize:vertical
+}
+#_builder-form[data-quiz="story"] textarea::placeholder{color:#b9c2d1!important;opacity:1}

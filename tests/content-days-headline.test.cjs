@@ -133,6 +133,19 @@ test('casting quiz is limited to its own form and the CTA rotates with reduced-m
   assert.match(css, /@keyframes casting-nudge[\s\S]*rotate:-[\d.]+deg[\s\S]+rotate:[\d.]+deg/);
 });
 
+test('the casting entry asks for a native written answer after the contact step and keeps partial saves separate', () => {
+  const js = readFileSync('content-days/casting-call/quiz.js','utf8');
+  assert.match(js, /row\('HR6YITBtRUKmr725QMii'\)/);
+  assert.match(js, /story\?\.querySelector\('textarea'\)/);
+  assert.match(js, /\{mode:'details'\}, .*storyStep.*questions\.slice\(3\)/);
+  assert.match(js, /Tell us a little about yourself\./);
+  assert.match(js, /What makes you want to book a boudoir photo shoot\?/);
+  assert.match(js, /storyInput\.value\.trim\(\)/);
+  assert.match(js, /if \(checkStory\(\)\) show\(step\+1\)/);
+  assert.match(js, /function verifyAnswers\(\) \{\s*if \(!checkStory\(\)\) return false/);
+  assert.doesNotMatch(js.match(/const contactPayload=[^;]+/)[0], /story|textarea/);
+});
+
 test('the casting quiz draws distinct gold symbols for the six saved shapes and leaves unsure as text', () => {
   const js = readFileSync('content-days/casting-call/quiz.js','utf8');
   assert.match(js,/if \(q===figure\) illustrateFigure\(option,input\.value\)/);
